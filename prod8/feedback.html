@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minimal factual revision - feedback on your last round</title>
+<script>try{if(localStorage.getItem("gl-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fbfaf8;--panel:#ffffff;--ink:#f4f2ee;--line:#e2ded7;--text:#1c1b19;
+      --dim:#6a6660;--accent:#1f4e79;--on-accent:#ffffff;--mark:#fde9a8;--mark-line:#e0c25a;
+      --ok:#2f6b45;--ok-bg:#eaf4ee;--part:#8a5a00;--part-bg:#fbf1dc;--bad:#9b2c2c;--bad-bg:#fbeaea;
+      --del:#9b2c2c;--del-bg:#fbeaea;--ins:#2f6b45;--ins-bg:#e3f2e8;color-scheme:light}
+:root[data-theme="dark"]{--bg:#15171a;--panel:#1c1f23;--ink:#22262b;--line:#2e3237;
+      --text:#e8e6e2;--dim:#9a968f;--accent:#7fb2e0;--on-accent:#10243a;--mark:#4a3f16;
+      --mark-line:#8a7322;--ok:#7fc79b;--ok-bg:#18261e;--part:#e0b25c;--part-bg:#2a2214;
+      --bad:#e88b8b;--bad-bg:#2c1a1a;--del:#e88b8b;--del-bg:#2c1a1a;--ins:#7fc79b;
+      --ins-bg:#16271d;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;
+     line-height:1.6;padding:0 0 90px}
+.wrap{max-width:800px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);padding:12px 0}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600}
+h2{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600;margin-bottom:8px}
+h3{font-family:'Newsreader',Georgia,serif;font-size:18px;font-weight:600}
+.sub,.dim{color:var(--dim)}
+.sub{font-size:12px}
+.spacer{flex:1}
+.barbtn{font:inherit;font-size:12.5px;border:1px solid var(--line);background:transparent;
+        color:var(--text);border-radius:999px;padding:5px 13px;cursor:pointer}
+.box,.card,.q{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+              padding:18px 20px;margin:16px 0}
+.box p,.card p,.q p{font-size:14.5px;margin-bottom:8px}
+.box ol,.box ul,.card ol,.card ul{margin:4px 0 8px 22px;font-size:14.5px}
+.box li,.card li{margin-bottom:6px}
+.btn{background:var(--accent);border:1px solid var(--accent);color:var(--on-accent);
+     border-radius:7px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;
+     text-decoration:none;display:inline-block;font-family:inherit}
+.hidden{display:none}
+
+.chead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;
+       margin-bottom:6px}
+.topic{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:13.5px;font-weight:400;
+       color:var(--dim)}
+.verdict{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;
+         border:1px solid currentColor;white-space:nowrap}
+.verdict.ok{color:var(--ok);background:var(--ok-bg)}
+.verdict.part{color:var(--part);background:var(--part-bg)}
+.verdict.bad{color:var(--bad);background:var(--bad-bg)}
+.tally{line-height:2.1}
+.tally a{color:var(--accent)}
+.lbl{font-size:11px !important;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);
+     font-weight:600;margin:16px 0 5px !important}
+.summary{font-family:'Newsreader',Georgia,serif;font-size:16.5px !important;line-height:1.65}
+mark{background:var(--mark);color:inherit;box-shadow:0 0 0 1px var(--mark-line);border-radius:2px}
+details.src{margin:6px 0 0;font-size:13.5px}
+details.src summary{cursor:pointer;color:var(--accent);font-size:13px}
+details.src p{background:var(--ink);border:1px solid var(--line);border-radius:8px;
+              padding:10px 12px;margin-top:6px;font-size:13.5px !important;white-space:pre-wrap}
+.ans{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:6px 0}
+.ah{font-size:14px}
+.act{font-weight:600}
+.fld{display:flex;gap:8px;font-size:13.5px;flex-wrap:wrap}
+.fld .k,.gram .k{color:var(--dim);min-width:92px;font-size:12px;text-transform:uppercase;
+                 letter-spacing:.04em;padding-top:2px}
+.diff{font-family:'Newsreader',Georgia,serif;font-size:16px !important;background:var(--ink);
+      border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+del{color:var(--del);background:var(--del-bg);text-decoration:line-through}
+ins{color:var(--ins);background:var(--ins-bg);text-decoration:none}
+.comment{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:14px 0 4px}
+.gram{display:flex;gap:8px;flex-wrap:wrap;background:var(--part-bg);border-radius:8px;
+      padding:8px 12px;margin:8px 0}
+.gram p{margin:0 !important}
+.why ol{margin-left:22px}
+#review{background:var(--part-bg);color:var(--part);font-size:13px;padding:6px 12px;
+        border-radius:8px;margin-top:14px}
+footer{margin:26px 0 0;text-align:center}
+@media (max-width:560px){.box,.card{padding:14px 14px}.fld .k{min-width:0}}
+
+.said{margin:12px 0 6px;padding:8px 12px;border-left:3px solid var(--line);background:var(--panel);
+      border-radius:0 6px 6px 0}
+.said p{margin:0;font-style:italic;color:var(--dim)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Minimal factual revision <span class="sub">&mdash; feedback on your last round</span></h1>
+  <span class="spacer"></span>
+  <button type="button" class="barbtn" id="theme"></button>
+</div></header>
+<main class="wrap">
+  <p id="review" hidden>Review view: this is the page as the annotator will see it.</p>
+  <section class="box"><p>Thank you for your work in the last batch. This page has our feedback on it: our replies to your comments and, where there are any, the items where we would have revised differently. Please read it before you start the ten new items.</p></section>
+  <section class="box" id="nopid"><p>This page was opened without a recognised Prolific ID.
+    If you came from Prolific, go back and use the study link there rather than a copied
+    address.</p></section>
+  
+<div class="who" data-who="g" data-h="45c1812584249fe82f13d43c7ad56480cf9003ba47ee75812347722a1bcdc60e" hidden>
+  <section class="box"><h2>About your last round</h2><p>Thank you for your work on the last batch, including the extra item, which you got right. Most of your revisions are ones we accept, and two items have a point below.</p></section>
+  <section class="box"><h2>Items to look at again</h2><p>The 2 items where we would have revised differently. Your other revisions are ones we accept.</p></section>
+  
+<section class="card" id="g-b6-02">
+  <div class="chead"><h3>Item 2 <span class="topic">&middot; On October 27, Lauren Fenmore visits…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary">On October 27, Lauren Fenmore visits Los Angeles for one episode of The Bold and the Beautiful to attend Eric and Ridge Forrester’s fashion showdown. Spoilers suggest her trip may reveal shocking news—most likely that her longtime enemy Sheila Carter is alive, despite Lauren never being told. Lauren may also learn Sheila is dating Deacon Sharpe, <mark>potentially setting up a tense confrontation</mark> before she returns to Genoa City.</p>
+  <details class="src"><summary>Show the source</summary><p>&#x27;Bold and the Beautiful&#x27; Spoilers: Lauren Visits LA, Will She Finally Learn Sheila Carter Is Alive?
+The Bold and the Beautiful (B&amp;B) spoilers tease that Lauren Fenmore (Tracey E Bregman) will stop by Los Angeles for a visit on Friday, October 27. Soap Opera Digest reports Lauren will only be in LA for one episode and head back to Genoa City.
+Lauren plans to attend the fashion showdown between Eric Forrester (John McCook) and Ridge Forrester (Thorsten Kaye). Being a fashion designer based in Genoa City, she wants to support her friends in the battle for the best designs.
+With Sheila Carter (Kimberlin Brown) alive and well, surely someone will mention Lauren&#x27;s former nemesis to her. Until now, no one has called Lauren to deliver the crushing news that Sheila was never attacked by a bear and is alive. Not only that, Lauren could learn Deacon is in a relationship with the monster. Considering all the years Sheila was obsessed with Lauren and her then-husband, Scott, you would think someone would give her the heads up.
+It&#x27;s possible that the whole purpose of Lauren&#x27;s crossover to The Bold and the Beautiful is to learn the scoop about Sheila. Perhaps she can talk some sense into Deacon Sharpe (Sean Kanan) and get him to leave her in the dust.
+The Bold and the Beautiful spoilers say Lauren&#x27;s crossover to B&amp;B will be action-packed, ending in the designer learning shocking news. It points to Lauren learning Sheila is alive. It&#x27;s possible the upsetting news could be related to Eric&#x27;s health crisis.
+B&amp;B fans, do you think Lauren will learn that Sheila&#x27;s alive? Keep watching The Bold and the Beautiful, airing weekdays on CBS and streaming on Paramount Plus. Please share your thoughts with me in the comments section below. Remember to follow me to read more of my content.
+.</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Delete</span> “potentially setting up a tense confrontation”</div><div class="fld"><span class="k">Explanation</span><span>The source does not inform us whether there was a tense confrontation so this phrase from the target text is not supported by the source text.</span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff">Lauren may also learn Sheila is dating Deacon <del>Sharpe, potentially setting up a tense confrontation</del> <ins>Sharpe</ins> before she returns to Genoa City.</p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff">Lauren may also learn Sheila is dating Deacon Sharpe, potentially <del>setting up a tense confrontation</del> <ins>leading her to talk some sense into him</ins> before she returns to Genoa City.</p><p class="diff">Lauren may also learn Sheila is dating Deacon <del>Sharpe, potentially setting up a tense confrontation</del> <ins>Sharpe</ins> before she returns to Genoa City.</p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>Deleting the span is faithful, but the source does say what the visit might lead to: “Perhaps she can talk some sense into Deacon Sharpe”. A replacement such as “potentially leading her to talk some sense into him” keeps a bit more of the summary.</p></div>
+</section>
+<section class="card" id="g-b6-04">
+  <div class="chead"><h3>Item 4 <span class="topic">&middot; Ohio State junior cornerback Denzel Burke…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary">Ohio State junior cornerback Denzel Burke impressed during a match against the Maryland Terrapins, <mark>adding two pass breakups to his current 24</mark>. Burke&#x27;s performance reminded Fox Sports&#x27; Gus Johnson of a similar play by former Ohio State corner and Cleveland Brown, Denzel Ward. Johnson compared the two incidents, both of which happened on the same date, October 7. The tackle by Burke didn&#x27;t result in a turnover, but it contributed to the Buckeyes&#x27; 37-17 victory. Burke is now in line to potentially move up to eighth place on Ohio State’s all-time pass breakups.</p>
+  <details class="src"><summary>Show the source</summary><p>Football: Burke’s hit on Maryland receiver ‘hurts’ Gus Johnson’s feelings
+Ohio State junior cornerback Denzel Burke had two pass breakups against Maryland Saturday. Credit: Brett Price | Managing Editor for Content
+Junior cornerback Denzel Burke had an impressive performance during Ohio State’s 37-17 win against the Maryland Terrapins Saturday.
+He added two more pass breakups to his existing 22, bringing his total to 24 and tying him with former Ohio State corner and current Cleveland Brown, Denzel Ward.
+Burke’s two plays put him in elite company, but his most significant play came in the third quarter, reminiscent of the All-American Ward’s performance.
+His performance against Maryland in 2017 also brought back one of the most notable sports broadcasting calls, with Fox Sports’ play-by-play announcer, Gus Johnson.
+“You got barbeque back there, and you didn’t invite me,” Johnson said, “Hurt my feelings.”
+During the game, senior quarterback Taulia Tagovailoa threw a short pass toward the right side of the field to graduate wide receiver Tyrese Chambers. Chambers caught the ball and proceeded to cross the 40-yard line when Burke lowered his shoulder on a tackle, sending the receiver to the ground.
+Fox Sports announcer Johnson immediately commented on the play, comparing it to a hit Denzel Ward inflicted as a Buckeye.
+“He’s in the kitchen, Denzl Burke,” Johnson said. “Reminds me of a kid named Denzel Ward.”
+Johnson’s broadcast partner, Fox Sports analyst Joel Klatt, vehemently agreed with the comparison.
+Coincidentally, the two plays occurred on the same date, Oct. 7.
+Nearly seven years ago, Ward delivered a massive hit on then-Terrapins receiver Tavion Jacobs. The play occurred from the left side of the field as Ward lowered his shoulder, landing a heavy blow on the receiver near the 40-yard line.
+Ward made such forceful contact with Jacob that it caused him to fumble. The corner then recovered the ball as he ran down the field, celebrating the play, beating his chest and rejoicing with his teammates.
+However, upon review, the corner was called for targeting, leading to his ejection from the game. Upon later examination, the Big Ten cleared Ward of wrongdoing and ruled the hit clean.
+Although Burke did not force a turnover, he reminded Johnson of savory ‘barbeque chicken’ while propelling the Buckeyes to victory.
+Burke has the chance to move up to eighth place on Ohio State’s all-time pass breakups by surpassing former Buckeye cornerback Shawn Springs, who had 25.</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Replace</span> “adding two pass breakups to his current 24”</div><div class="fld"><span class="k">Question</span><span>What did those two pass breakups do to his total?</span></div><div class="fld"><span class="k">Source sentence</span><span>He added two more pass breakups to his existing 22, bringing his total to 24</span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff">Ohio State junior cornerback Denzel Burke impressed during a match against the Maryland Terrapins, <del>adding two pass breakups</del> <ins>bringing his total</ins> to <del>his current</del> 24.</p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff">Ohio State junior cornerback Denzel Burke impressed during a match against the Maryland Terrapins, adding two pass breakups to his <del>current 24.</del> <ins>existing 22.</ins></p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>“Bringing his total to 24” is right, but the span also held a supported part: “He added two more pass breakups to his existing 22”. Your revision no longer says what the total counts. Splitting the span and replacing only “his current 24” keeps it: “adding two pass breakups to his existing 22”.</p></div>
+</section>
+</div>
+  <div id="after" hidden>
+    <section class="box"><h2>Before you start</h2><p>The guidelines are linked from the top of the tool, as before. The task and the tool are the same as in the last batch.</p></section>
+    <footer><a class="btn" id="go" href="annotate.html">Continue to the ten new items</a></footer>
+  </div>
+</main>
+<script>var ENDPOINT = "https://script.google.com/macros/s/AKfycbwW1q-aBotpPdp28ihaqczpgxUK_xDIMX9TADWKoZivepqBMMGwh9Ww7RI81xf1X9d9KA/exec"; var VERSION = "prod-b8-feedback-v1"; var SALT = "prod-feedback:";</script>
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  var PRO = {pid: q.get("PROLIFIC_PID") || "", study: q.get("STUDY_ID") || "",
+             session: q.get("SESSION_ID") || ""};
+  var who = null, visibleMs = 0, since = document.hidden ? 0 : Date.now(), deepest = 0;
+  var opened = Date.now(), posted = false;
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { if (since) visibleMs += Date.now() - since; since = 0; }
+    else since = Date.now();
+  });
+  addEventListener("scroll", function () {
+    var h = document.documentElement.scrollHeight - innerHeight;
+    if (h > 0) deepest = Math.max(deepest, Math.round(100 * scrollY / h));
+  }, {passive: true});
+  function hex(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+      return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+  function show(label, review) {
+    who = label;
+    document.querySelectorAll(".who").forEach(function (el) {
+      el.hidden = el.getAttribute("data-who") !== label; });
+    document.getElementById("nopid").hidden = true;
+    document.getElementById("after").hidden = false;
+    if (review) document.getElementById("review").hidden = false;
+  }
+  var view = q.get("view");
+  if (view && document.querySelector('.who[data-who="' + view + '"]')) show(view, true);
+  else if (PRO.pid && window.crypto && crypto.subtle) {
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(SALT + PRO.pid)).then(function (d) {
+      var h = hex(d), el = document.querySelector('.who[data-h="' + h + '"]');
+      if (el) show(el.getAttribute("data-who"), false);
+    });
+  }
+  function withIds(url) {
+    var u = new URL(url, location.href);
+    if (PRO.pid) u.searchParams.set("PROLIFIC_PID", PRO.pid);
+    if (PRO.study) u.searchParams.set("STUDY_ID", PRO.study);
+    if (PRO.session) u.searchParams.set("SESSION_ID", PRO.session);
+    return u.toString();
+  }
+  var go = document.getElementById("go");
+  go.href = withIds("annotate.html");
+  function report(partial) {
+    if (posted || !PRO.pid || !ENDPOINT) return;
+    if (!partial) posted = true;
+    if (since) { visibleMs += Date.now() - since; since = document.hidden ? 0 : Date.now(); }
+    var body = JSON.stringify({tool: VERSION, stage: "prod_feedback", partial: !!partial,
+      prolific: PRO, prolific_pid: PRO.pid, study_id: PRO.study, session_id: PRO.session,
+      who: who, read_s: Math.round(visibleMs / 1000),
+      wall_s: Math.round((Date.now() - opened) / 1000), scrolled_pct: deepest,
+      submitted_at: new Date().toISOString()});
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT,
+          new Blob([body], {type: "text/plain;charset=utf-8"}))) return;
+      fetch(ENDPOINT, {method: "POST", keepalive: true, mode: "no-cors",
+        headers: {"Content-Type": "text/plain;charset=utf-8"}, body: body});
+    } catch (e) {}
+  }
+  go.addEventListener("click", function () { report(false); });
+  addEventListener("pagehide", function () { report(true); });
+  var themeBtn = document.getElementById("theme");
+  function paint() {
+    themeBtn.textContent = document.documentElement.getAttribute("data-theme") === "dark"
+      ? "\u2600 Light" : "\u263E Dark";
+  }
+  themeBtn.addEventListener("click", function () {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (dark) document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", "dark");
+    try { localStorage.setItem("gl-theme", dark ? "light" : "dark"); } catch (e) {}
+    paint();
+  });
+  paint();
+})();
+</script>
+</body>
+</html>
