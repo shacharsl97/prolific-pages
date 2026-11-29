@@ -119,6 +119,8 @@ input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .autonote{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 0;
   font-size:12.5px;color:var(--muted)}
 .autonote .stale{color:var(--dis);font-weight:600}
+.rev.handedit{border-color:var(--dis);background:var(--dis-bg)}
+.autonote .revwarn{color:var(--dis);font-weight:600}
 .revsecond{margin-top:18px}
 .edits{background:var(--raised);border:1px solid var(--rule);border-radius:6px;
   padding:10px 12px;margin:0 0 14px;font-size:15px;line-height:1.7}
@@ -475,6 +477,10 @@ window.TOOL_HOOKS = {
   function locate(text, list) {
     var taken = [];
     return list.map(function (t, n) {
+      if (t && typeof t === "object") {
+        taken.push([t.start, t.start + t.text.length]);
+        return {n: n, start: t.start, end: t.start + t.text.length};
+      }
       var best = -1, from = 0, at;
       while ((at = text.indexOf(t, from)) !== -1) {
         var clash = taken.some(function (h) { return at < h[1] && at + t.length > h[0]; });
@@ -1044,7 +1050,9 @@ window.TOOL_HOOKS = {
       return '<span class="stale">Your answers have changed since you edited this box. It '
         + "has not been overwritten; Rebuild applies them and replaces your edits.</span>";
     }
-    return "You have edited this yourself, so your answers no longer change it.";
+    return '<span class="revwarn">You are editing the revision above. Are you sure you did not mean to '
+      + "edit the grammar box below instead?</span> If you meant to edit this box, you can carry on; "
+      + "your answers no longer change it.";
   }
   function gramState(cur, item) {
     if (!cur.gramTouched && !hasEdits(item, cur)) {
@@ -1075,6 +1083,8 @@ window.TOOL_HOOKS = {
     if (ed) ed.innerHTML = editsHtml(item, cur);
     var hl = document.getElementById("gramhl");
     if (hl) hl.innerHTML = seamHtml(item.summary, cur.gram);
+    var rv = document.getElementById("rev");
+    if (rv) rv.classList.toggle("handedit", !!cur.revTouched);
     var r = document.getElementById("rebuild"), c = document.getElementById("copyrev");
     if (r) r.hidden = !cur.revTouched;
     if (c) c.hidden = !cur.gramTouched;
