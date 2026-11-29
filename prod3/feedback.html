@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minimal factual revision - feedback on your last round</title>
+<script>try{if(localStorage.getItem("gl-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fbfaf8;--panel:#ffffff;--ink:#f4f2ee;--line:#e2ded7;--text:#1c1b19;
+      --dim:#6a6660;--accent:#1f4e79;--on-accent:#ffffff;--mark:#fde9a8;--mark-line:#e0c25a;
+      --ok:#2f6b45;--ok-bg:#eaf4ee;--part:#8a5a00;--part-bg:#fbf1dc;--bad:#9b2c2c;--bad-bg:#fbeaea;
+      --del:#9b2c2c;--del-bg:#fbeaea;--ins:#2f6b45;--ins-bg:#e3f2e8;color-scheme:light}
+:root[data-theme="dark"]{--bg:#15171a;--panel:#1c1f23;--ink:#22262b;--line:#2e3237;
+      --text:#e8e6e2;--dim:#9a968f;--accent:#7fb2e0;--on-accent:#10243a;--mark:#4a3f16;
+      --mark-line:#8a7322;--ok:#7fc79b;--ok-bg:#18261e;--part:#e0b25c;--part-bg:#2a2214;
+      --bad:#e88b8b;--bad-bg:#2c1a1a;--del:#e88b8b;--del-bg:#2c1a1a;--ins:#7fc79b;
+      --ins-bg:#16271d;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;
+     line-height:1.6;padding:0 0 90px}
+.wrap{max-width:800px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);padding:12px 0}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600}
+h2{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600;margin-bottom:8px}
+h3{font-family:'Newsreader',Georgia,serif;font-size:18px;font-weight:600}
+.sub,.dim{color:var(--dim)}
+.sub{font-size:12px}
+.spacer{flex:1}
+.barbtn{font:inherit;font-size:12.5px;border:1px solid var(--line);background:transparent;
+        color:var(--text);border-radius:999px;padding:5px 13px;cursor:pointer}
+.box,.card,.q{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+              padding:18px 20px;margin:16px 0}
+.box p,.card p,.q p{font-size:14.5px;margin-bottom:8px}
+.box ol,.box ul,.card ol,.card ul{margin:4px 0 8px 22px;font-size:14.5px}
+.box li,.card li{margin-bottom:6px}
+.btn{background:var(--accent);border:1px solid var(--accent);color:var(--on-accent);
+     border-radius:7px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;
+     text-decoration:none;display:inline-block;font-family:inherit}
+.hidden{display:none}
+
+.chead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;
+       margin-bottom:6px}
+.topic{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:13.5px;font-weight:400;
+       color:var(--dim)}
+.verdict{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;
+         border:1px solid currentColor;white-space:nowrap}
+.verdict.ok{color:var(--ok);background:var(--ok-bg)}
+.verdict.part{color:var(--part);background:var(--part-bg)}
+.verdict.bad{color:var(--bad);background:var(--bad-bg)}
+.tally{line-height:2.1}
+.tally a{color:var(--accent)}
+.lbl{font-size:11px !important;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);
+     font-weight:600;margin:16px 0 5px !important}
+.summary{font-family:'Newsreader',Georgia,serif;font-size:16.5px !important;line-height:1.65}
+mark{background:var(--mark);color:inherit;box-shadow:0 0 0 1px var(--mark-line);border-radius:2px}
+details.src{margin:6px 0 0;font-size:13.5px}
+details.src summary{cursor:pointer;color:var(--accent);font-size:13px}
+details.src p{background:var(--ink);border:1px solid var(--line);border-radius:8px;
+              padding:10px 12px;margin-top:6px;font-size:13.5px !important;white-space:pre-wrap}
+.ans{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:6px 0}
+.ah{font-size:14px}
+.act{font-weight:600}
+.fld{display:flex;gap:8px;font-size:13.5px;flex-wrap:wrap}
+.fld .k,.gram .k{color:var(--dim);min-width:92px;font-size:12px;text-transform:uppercase;
+                 letter-spacing:.04em;padding-top:2px}
+.diff{font-family:'Newsreader',Georgia,serif;font-size:16px !important;background:var(--ink);
+      border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+del{color:var(--del);background:var(--del-bg);text-decoration:line-through}
+ins{color:var(--ins);background:var(--ins-bg);text-decoration:none}
+.comment{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:14px 0 4px}
+.gram{display:flex;gap:8px;flex-wrap:wrap;background:var(--part-bg);border-radius:8px;
+      padding:8px 12px;margin:8px 0}
+.gram p{margin:0 !important}
+.why ol{margin-left:22px}
+#review{background:var(--part-bg);color:var(--part);font-size:13px;padding:6px 12px;
+        border-radius:8px;margin-top:14px}
+footer{margin:26px 0 0;text-align:center}
+@media (max-width:560px){.box,.card{padding:14px 14px}.fld .k{min-width:0}}
+
+.said{margin:12px 0 6px;padding:8px 12px;border-left:3px solid var(--line);background:var(--panel);
+      border-radius:0 6px 6px 0}
+.said p{margin:0;font-style:italic;color:var(--dim)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Minimal factual revision <span class="sub">&mdash; feedback on your last round</span></h1>
+  <span class="spacer"></span>
+  <button type="button" class="barbtn" id="theme"></button>
+</div></header>
+<main class="wrap">
+  <p id="review" hidden>Review view: this is the page as the annotator will see it.</p>
+  <section class="box"><p>Thank you for your work in the last batch. This page has our feedback on it: our replies to your comments and, where there are any, the items where we would have revised differently. Please read it before you start the ten new items.</p></section>
+  <section class="box" id="nopid"><p>This page was opened without a recognised Prolific ID.
+    If you came from Prolific, go back and use the study link there rather than a copied
+    address.</p></section>
+  
+<div class="who" data-who="a" data-h="62382e78688af4bf4f272d74011c06e3cdac1db4c7b7af5e50ad048654889a6d" hidden>
+  <section class="box"><h2>About your comments</h2><blockquote class="said"><p>One are that could benefit from further examples is where two facts are individually supported by the source, but the relationship between them isn't. The Fantastic Four example was a good illustration of this, particularly when trying to preserve as much of the original information s possible without introducing an unsupported connection. … I really enjoyed this study, and would love to continue doing them.</p></blockquote><p>Thanks, and we are glad you enjoy the study. Your Fantastic Four revision is the one we looked for: it keeps both facts and drops the link the source does not make. We will think about how to add a different example of this kind to the guidelines.</p></section>
+  <section class="box"><h2>Items to look at again</h2><p>The 2 items where we would have revised differently. Your other revisions are ones we accept.</p></section>
+  
+<section class="card" id="a-b2-05">
+  <div class="chead"><h3>Item 5 <span class="topic">&middot; Jared Payne is a doubt for…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary">Jared Payne is a doubt for Ireland&#x27;s <mark>Six Nations game against England at Twickenham on Saturday</mark>.</p>
+  <details class="src"><summary>Show the source</summary><p>Ireland team manager Mick Kearney said that the Irish are adopting a &quot;wait and see&quot; attitude over centre Payne&#x27;s recovery from a hamstring injury. If Payne is ruled out, his Ulster colleague Stuart McCloskey will be in contention for a first cap. Props Mike Ross and Cian Healy are available to bolster the scrum after missing Ireland&#x27;s first two games. The Irish scrum struggled badly in the second half of the defeat by France and the return of the Leinster duo after injury will be a boost to coach Joe Schmidt. Loose-head Healy has returned to Leinster duty in recent weeks after knee surgery while tight-head Ross has recovered from hamstring trouble. &quot;They both participated in Leinster&#x27;s last two games and both got a significant amount of game-time at the weekend against Cardiff,&quot; said Kearney of Healy and Ross on Monday afternoon. &quot;So they&#x27;re in, fully fit and available for selection.&quot; Kearney appeared less certain of Payne&#x27;s fitness. &quot;Jared Payne is continuing his rehab and the hope is that he will train fully tomorrow,&quot; added the Ireland team manager. &quot;He did some running last week and will continue with that rehab today.&quot; Payne was initially thought to have suffered a dead leg in the Paris game but it was later diagnosed as a hamstring problem. Fears over Johnny Sexton&#x27;s fitness appear to have eased after he picked up a neck injury in Paris and then strained an ankle in training on Friday. Ross and Healy join Ulster wing Craig Gilroy plus Munster lock Dave Foley and Leinster flanker Jordi Murphy in being added to the Ireland squad for the Twickenham contest. Munster pair Keith Earls and Simon Zebo, who started in the draw against Wales, are included after missing the defeat by France because of injury. Sean O&#x27;Brien, Dave Kearney and Mike McCarthy have all been ruled out of the remainder of the tournament after picking up injuries in the France game. Ulster flanker Chris Henry remains a notable absentee, despite starting for his province in the defeat by the Scarlets. After the daunting match against England, Joe Schmidt&#x27;s side then finish their campaign with home games against Italy and Scotland on 12 and 19 March. The holders&#x27; chances of retaining the title they won in 2014 and 2015 look remote, with just one point from their opening two fixtures. Ireland squad: Forwards: Finlay Bealham (Connacht), Rory Best (Ulster), Sean Cronin (Leinster), Ultan Dillane (Connacht), Dave Foley (Munster), Cian Healy (Leinster), Jamie Heaslip (Leinster), Jack McGrath (Leinster), Jordi Murphy (Leinster), Tommy O&#x27;Donnell (Munster), Mike Ross (Leinster), Rhys Ruddock (Leinster), Donnacha Ryan (Munster), CJ Stander (Munster), Richardt Strauss (Leinster), Devin Toner (Leinster), Josh van der Flier (Leinster), Nathan White (Connacht). Backs: Keith Earls (Munster), Craig Gilroy (Ulster), Robbie Henshaw (Connacht), Paddy Jackson (Ulster), Rob Kearney (Leinster), Ian Madigan (Leinster), Kieran Marmion (Connacht), Luke Marshall (Ulster), Stuart McCloskey (Ulster), Fergus McFadden (Leinster), Conor Murray (Munster), Jared Payne (Ulster), Eoin Reddan (Leinster), Jonathan Sexton (Leinster), Andrew Trimble (Ulster), Simon Zebo (Munster).</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Replace</span> “Six Nations game against England at Twickenham on Saturday”</div><div class="fld"><span class="k">Question</span><span>Which game is Jared Payne a doubt for?</span></div><div class="fld"><span class="k">Source sentence</span><span>Ross and Healy join Ulster wing Craig Gilroy plus Munster lock Dave Foley and Leinster flanker Jordi Murphy in being added to the Ireland squad for the Twickenham contest. </span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff">Jared Payne is a doubt for Ireland&#x27;s <del>Six Nations</del> game <del>against England</del> at <del>Twickenham on Saturday.</del> <ins>Twickenham.</ins></p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff">Jared Payne is a doubt for Ireland&#x27;s <del>Six Nations</del> <ins>tournament</ins> game against England at <del>Twickenham on Saturday.</del> <ins>Twickenham.</ins></p><p class="diff">Jared Payne is a doubt for Ireland&#x27;s <del>Six Nations</del> game against England at <del>Twickenham on Saturday.</del> <ins>Twickenham.</ins></p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>You replaced the whole span with “game at Twickenham”, which also removed “against England”. The source supports it: “After the daunting match against England, Joe Schmidt's side then finish their campaign”. The span holds several details, so split it first (the second preliminary step in the guidelines) and decide on each one: “Six Nations” can be replaced with the source's “tournament”, “on Saturday” is not in the source, and “against England” and “at Twickenham” are.</p></div>
+</section>
+<section class="card" id="a-b2-09">
+  <div class="chead"><h3>Item 9 <span class="topic">&middot; Home for the Holidays is a…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary"><mark>Home for the Holidays is a horror film title used for two American films</mark>. The first is a 1972 made-for-television film directed by John Llewellyn Moxey and produced by Aaron Spelling, starring Sally Field, Eleanor Parker, Julie Harris, Jessica Walter, and Walter Brennan. It premiered on ABC in 1972. The second film with the same title was released in 1995 and features a cast including Holly Hunter, Robert Downey Jr., Anne Bancroft, and Charles Durning.</p>
+  <details class="src"><summary>Show the source</summary><p>Home for the Holidays is a 1972 American made-for-television horror film directed by John Llewellyn Moxey , produced by Aaron Spelling and starring Sally Field , Eleanor Parker , Julie Harris , Jessica Walter and Walter Brennan which premiered on ABC on November 28 , 1972 . Home for the Holidays (1995 film) . The film stars Holly Hunter , Robert Downey Jr. , Anne Bancroft , Charles Durning , Dylan McDermott , Geraldine Chaplin , Steve Guttenberg , Cynthia Stevenson , Claire Danes , Austin Pendleton and David Strathairn .</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Delete</span> “horror” <span class="dim">(you adjusted it from “Home for the Holidays is a horror film title used for two American films”)</span></div><div class="fld"><span class="k">Explanation</span><span>The source confirms that the 1972 film is a horror film but does not state the genre of the 1995 film. Removing &quot;horror&quot; avoids suggesting that both films belong to the same genre.</span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff">Home for the Holidays is a <del>horror</del> film title used for two American films.</p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff">Home for the Holidays is a <del>horror</del> film title used for two <del>American</del> films.</p><p class="diff">Home for the Holidays is a <del>horror</del> film title used for two <del>American</del> <ins>different</ins> films.</p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>Deleting “horror” is right, for the reason you give. “American” has the same problem: the source says the 1972 film is American but gives no nationality for the 1995 film, so “two American films” is not supported either. Delete it as well: “a film title used for two films” or “a film title used for two different films”.</p></div>
+</section>
+</div>
+<div class="who" data-who="e" data-h="3907e1401f7645fd68522a33b783233eb752f7de7def095006cfb2c481ce6fdc" hidden>
+  <section class="box"><h2>About your comments</h2><p>All ten of your revisions in the last round are ones we accept, and your questions follow the procedure the guidelines ask for. Well done! Please keep working this way in the new batch.</p></section>
+  
+  
+</div>
+  <div id="after" hidden>
+    <section class="box"><h2>Before you start</h2><p>The guidelines are linked from the top of the tool, as before. The task and the tool are the same as in the last batch.</p></section>
+    <footer><a class="btn" id="go" href="annotate.html">Continue to the ten new items</a></footer>
+  </div>
+</main>
+<script>var ENDPOINT = "https://script.google.com/macros/s/AKfycbwW1q-aBotpPdp28ihaqczpgxUK_xDIMX9TADWKoZivepqBMMGwh9Ww7RI81xf1X9d9KA/exec"; var VERSION = "prod-b3-feedback-v1"; var SALT = "prod-feedback:";</script>
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  var PRO = {pid: q.get("PROLIFIC_PID") || "", study: q.get("STUDY_ID") || "",
+             session: q.get("SESSION_ID") || ""};
+  var who = null, visibleMs = 0, since = document.hidden ? 0 : Date.now(), deepest = 0;
+  var opened = Date.now(), posted = false;
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { if (since) visibleMs += Date.now() - since; since = 0; }
+    else since = Date.now();
+  });
+  addEventListener("scroll", function () {
+    var h = document.documentElement.scrollHeight - innerHeight;
+    if (h > 0) deepest = Math.max(deepest, Math.round(100 * scrollY / h));
+  }, {passive: true});
+  function hex(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+      return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+  function show(label, review) {
+    who = label;
+    document.querySelectorAll(".who").forEach(function (el) {
+      el.hidden = el.getAttribute("data-who") !== label; });
+    document.getElementById("nopid").hidden = true;
+    document.getElementById("after").hidden = false;
+    if (review) document.getElementById("review").hidden = false;
+  }
+  var view = q.get("view");
+  if (view && document.querySelector('.who[data-who="' + view + '"]')) show(view, true);
+  else if (PRO.pid && window.crypto && crypto.subtle) {
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(SALT + PRO.pid)).then(function (d) {
+      var h = hex(d), el = document.querySelector('.who[data-h="' + h + '"]');
+      if (el) show(el.getAttribute("data-who"), false);
+    });
+  }
+  function withIds(url) {
+    var u = new URL(url, location.href);
+    if (PRO.pid) u.searchParams.set("PROLIFIC_PID", PRO.pid);
+    if (PRO.study) u.searchParams.set("STUDY_ID", PRO.study);
+    if (PRO.session) u.searchParams.set("SESSION_ID", PRO.session);
+    return u.toString();
+  }
+  var go = document.getElementById("go");
+  go.href = withIds("annotate.html");
+  function report(partial) {
+    if (posted || !PRO.pid || !ENDPOINT) return;
+    if (!partial) posted = true;
+    if (since) { visibleMs += Date.now() - since; since = document.hidden ? 0 : Date.now(); }
+    var body = JSON.stringify({tool: VERSION, stage: "prod_feedback", partial: !!partial,
+      prolific: PRO, prolific_pid: PRO.pid, study_id: PRO.study, session_id: PRO.session,
+      who: who, read_s: Math.round(visibleMs / 1000),
+      wall_s: Math.round((Date.now() - opened) / 1000), scrolled_pct: deepest,
+      submitted_at: new Date().toISOString()});
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT,
+          new Blob([body], {type: "text/plain;charset=utf-8"}))) return;
+      fetch(ENDPOINT, {method: "POST", keepalive: true, mode: "no-cors",
+        headers: {"Content-Type": "text/plain;charset=utf-8"}, body: body});
+    } catch (e) {}
+  }
+  go.addEventListener("click", function () { report(false); });
+  addEventListener("pagehide", function () { report(true); });
+  var themeBtn = document.getElementById("theme");
+  function paint() {
+    themeBtn.textContent = document.documentElement.getAttribute("data-theme") === "dark"
+      ? "\u2600 Light" : "\u263E Dark";
+  }
+  themeBtn.addEventListener("click", function () {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (dark) document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", "dark");
+    try { localStorage.setItem("gl-theme", dark ? "light" : "dark"); } catch (e) {}
+    paint();
+  });
+  paint();
+})();
+</script>
+</body>
+</html>

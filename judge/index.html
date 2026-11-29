@@ -96,7 +96,9 @@ footer{margin:18px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   <p>For each pair you answer three questions:</p>
   <ol class="rules">
     <li><b>Faithful?</b> For each revision: does everything it says follow from the source,
-      allowing reasonable inference and common knowledge?</li>
+      allowing reasonable inference and common knowledge? The revisers were asked to fix only the
+      highlighted parts. If an error remains in a part that was not highlighted and that the
+      revision left unchanged, it was outside their task: do not answer <i>No</i> because of it.</li>
     <li><b>Which revision is the more minimal fix?</b> Compare each revision with the original
       summary and ask: <i>how similar is the intent expressed by the two?</i> The more minimal fix
       is the revision whose intent is more similar to the original summary's. If both are equally
@@ -248,7 +250,8 @@ footer{margin:18px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
       + '<p class="lbl">Original summary</p><p class="sum">' + marked(p.summary, p.spans) + "</p>"
       + '<div class="revs"><div class="rev"><h3>REVISION A</h3><div class="txt">' + diff(p.summary, tA) + "</div></div>"
       + '<div class="rev"><h3>REVISION B</h3><div class="txt">' + diff(p.summary, tB) + "</div></div></div>"
-      + '<div class="qs"><div class="qq"><p>1. Is each revision faithful to the source?</p><div class="row2">'
+      + '<div class="qs"><div class="qq"><p>1. Is each revision faithful to the source?</p>'
+      + '<p class="hint">An error left in a part that was not highlighted, and that the revision did not change, was outside the reviser's task: do not count it.</p><div class="row2">'
       + "<span>A</span><div class=\"opts\">" + opt("fa", "yes", "Yes", a.fa) + opt("fa", "no", "No", a.fa) + "</div>"
       + "<span>B</span><div class=\"opts\">" + opt("fb", "yes", "Yes", a.fb) + opt("fb", "no", "No", a.fb) + "</div></div></div>"
       + '<div class="qq"><p>2. Which revision is the more minimal fix of the original summary?</p>'
