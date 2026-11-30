@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minimal factual revision - feedback on your last round</title>
+<script>try{if(localStorage.getItem("gl-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fbfaf8;--panel:#ffffff;--ink:#f4f2ee;--line:#e2ded7;--text:#1c1b19;
+      --dim:#6a6660;--accent:#1f4e79;--on-accent:#ffffff;--mark:#fde9a8;--mark-line:#e0c25a;
+      --ok:#2f6b45;--ok-bg:#eaf4ee;--part:#8a5a00;--part-bg:#fbf1dc;--bad:#9b2c2c;--bad-bg:#fbeaea;
+      --del:#9b2c2c;--del-bg:#fbeaea;--ins:#2f6b45;--ins-bg:#e3f2e8;color-scheme:light}
+:root[data-theme="dark"]{--bg:#15171a;--panel:#1c1f23;--ink:#22262b;--line:#2e3237;
+      --text:#e8e6e2;--dim:#9a968f;--accent:#7fb2e0;--on-accent:#10243a;--mark:#4a3f16;
+      --mark-line:#8a7322;--ok:#7fc79b;--ok-bg:#18261e;--part:#e0b25c;--part-bg:#2a2214;
+      --bad:#e88b8b;--bad-bg:#2c1a1a;--del:#e88b8b;--del-bg:#2c1a1a;--ins:#7fc79b;
+      --ins-bg:#16271d;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;
+     line-height:1.6;padding:0 0 90px}
+.wrap{max-width:800px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);padding:12px 0}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600}
+h2{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600;margin-bottom:8px}
+h3{font-family:'Newsreader',Georgia,serif;font-size:18px;font-weight:600}
+.sub,.dim{color:var(--dim)}
+.sub{font-size:12px}
+.spacer{flex:1}
+.barbtn{font:inherit;font-size:12.5px;border:1px solid var(--line);background:transparent;
+        color:var(--text);border-radius:999px;padding:5px 13px;cursor:pointer}
+.box,.card,.q{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+              padding:18px 20px;margin:16px 0}
+.box p,.card p,.q p{font-size:14.5px;margin-bottom:8px}
+.box ol,.box ul,.card ol,.card ul{margin:4px 0 8px 22px;font-size:14.5px}
+.box li,.card li{margin-bottom:6px}
+.btn{background:var(--accent);border:1px solid var(--accent);color:var(--on-accent);
+     border-radius:7px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;
+     text-decoration:none;display:inline-block;font-family:inherit}
+.hidden{display:none}
+
+.chead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;
+       margin-bottom:6px}
+.topic{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:13.5px;font-weight:400;
+       color:var(--dim)}
+.verdict{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;
+         border:1px solid currentColor;white-space:nowrap}
+.verdict.ok{color:var(--ok);background:var(--ok-bg)}
+.verdict.part{color:var(--part);background:var(--part-bg)}
+.verdict.bad{color:var(--bad);background:var(--bad-bg)}
+.tally{line-height:2.1}
+.tally a{color:var(--accent)}
+.lbl{font-size:11px !important;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);
+     font-weight:600;margin:16px 0 5px !important}
+.summary{font-family:'Newsreader',Georgia,serif;font-size:16.5px !important;line-height:1.65}
+mark{background:var(--mark);color:inherit;box-shadow:0 0 0 1px var(--mark-line);border-radius:2px}
+details.src{margin:6px 0 0;font-size:13.5px}
+details.src summary{cursor:pointer;color:var(--accent);font-size:13px}
+details.src p{background:var(--ink);border:1px solid var(--line);border-radius:8px;
+              padding:10px 12px;margin-top:6px;font-size:13.5px !important;white-space:pre-wrap}
+.ans{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:6px 0}
+.ah{font-size:14px}
+.act{font-weight:600}
+.fld{display:flex;gap:8px;font-size:13.5px;flex-wrap:wrap}
+.fld .k,.gram .k{color:var(--dim);min-width:92px;font-size:12px;text-transform:uppercase;
+                 letter-spacing:.04em;padding-top:2px}
+.diff{font-family:'Newsreader',Georgia,serif;font-size:16px !important;background:var(--ink);
+      border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+del{color:var(--del);background:var(--del-bg);text-decoration:line-through}
+ins{color:var(--ins);background:var(--ins-bg);text-decoration:none}
+.comment{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:14px 0 4px}
+.gram{display:flex;gap:8px;flex-wrap:wrap;background:var(--part-bg);border-radius:8px;
+      padding:8px 12px;margin:8px 0}
+.gram p{margin:0 !important}
+.why ol{margin-left:22px}
+#review{background:var(--part-bg);color:var(--part);font-size:13px;padding:6px 12px;
+        border-radius:8px;margin-top:14px}
+footer{margin:26px 0 0;text-align:center}
+@media (max-width:560px){.box,.card{padding:14px 14px}.fld .k{min-width:0}}
+
+.said{margin:12px 0 6px;padding:8px 12px;border-left:3px solid var(--line);background:var(--panel);
+      border-radius:0 6px 6px 0}
+.said p{margin:0;font-style:italic;color:var(--dim)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Minimal factual revision <span class="sub">&mdash; feedback on your last round</span></h1>
+  <span class="spacer"></span>
+  <button type="button" class="barbtn" id="theme"></button>
+</div></header>
+<main class="wrap">
+  <p id="review" hidden>Review view: this is the page as the annotator will see it.</p>
+  <section class="box"><p>Thank you for your work in the last batch. This page has our feedback on it: our replies to your comments and, where there are any, the items where we would have revised differently. Please read it before you start the ten new items.</p></section>
+  <section class="box" id="nopid"><p>This page was opened without a recognised Prolific ID.
+    If you came from Prolific, go back and use the study link there rather than a copied
+    address.</p></section>
+  
+<div class="who" data-who="a" data-h="62382e78688af4bf4f272d74011c06e3cdac1db4c7b7af5e50ad048654889a6d" hidden>
+  <section class="box"><h2>About your comments</h2><p>Thank you for your work on the last batch. Most of your revisions are ones we accept, and one item has a point below.</p><blockquote class="said"><p>The chronic pain and depression example required a little more thought because the source identified overlapping risk factors rather than established an increased likelihood of depression. The challenge was deciding hot much of the original sentence needed adjusting to accurately reflect the findings whilst keeping the revision as minimal as possible.</p></blockquote><p>Thank you. Your revision of that item is great: it states the study's finding while changing only as much of the sentence as the new wording needed.</p><blockquote class="said"><p>I found the individual feedback from the previous batch particularly useful. It made me more conscious of checking each individual detail within a marked span rather than than treating it as one factual error. I feel much more comfortable applying the guidelines now, particularly when deciding how much of the original information to retain. I've really enjoyed working through these batches and would happily continue with further studies.</p></blockquote><p>Thank you, we're glad the feedback helped, and we look forward to your next batches.</p></section>
+  <section class="box"><h2>Items to look at again</h2><p>The item where we would have revised differently. Your other revisions are ones we accept.</p></section>
+  
+<section class="card" id="a-b3-04">
+  <div class="chead"><h3>Item 4 <span class="topic">&middot; One person has been taken to…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary">One person has been taken to hospital after a tanker <mark>overturned on the M4 near</mark> Cardiff.</p>
+  <details class="src"><summary>Show the source</summary><p>The tanker hit the central reservation halfway between junction 32 for Coryton and junction 33, Cardiff West, at about 17:45 GMT on Monday. The westbound carriageway was closed from junction 30, Cardiff Gate, and one lane was also closed eastbound. One person has been taken to the Royal Glamorgan Hospital in Llantrisant. Their condition was not known. The Welsh Ambulance Service said other people involved in the crash were not injured. There were long queues in both directions following the crash, but traffic has since eased. Diversions remain in place. South Wales Police advised motorists to avoid the area for the rest of the night. The Welsh Ambulance Service sent two rapid response vehicles, one ambulance and a doctor but an air ambulance could not be sent due to the weather conditions. Two fire engines and one rescue tender from South Wales Fire and Rescue Service remained at the scene late on Monday evening to assist police. Check if this is affecting your journey .</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Replace</span> “overturned” <span class="dim">(you adjusted it from “overturned on the M4 near”)</span></div><div class="fld"><span class="k">Question</span><span>What happened to the tanker?</span></div><div class="fld"><span class="k">Source sentence</span><span>The tanker hit the central reservation halfway between junction 32 for Coryton and junction 33, Cardiff West, at about 17:45 GMT on Monday.</span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff">One person has been taken to hospital after a tanker <del>overturned</del> <ins>hit the central reservation</ins> on the M4 near Cardiff.</p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff">One person has been taken to hospital after a tanker <del>overturned on</del> <ins>hit</ins> the <del>M4</del> <ins>central reservation</ins> near Cardiff.</p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>Close. Splitting the span to replace only “overturned” is a good idea, and “hit the central reservation” is right. But “on the M4” was part of the flagged text too, and the source never names the road: it places the crash only “between junction 32 for Coryton and junction 33, Cardiff West”. So “on the M4” needed to go as well: “… after a tanker hit the central reservation near Cardiff.”</p></div>
+</section>
+</div>
+<div class="who" data-who="i" data-h="6a37cdf6fdcb982e44a49eceb0bcc76432c479e8ac05ea6de30c6ac7a1eb7e48" hidden>
+  <section class="box"><h2>About your comments</h2><p>Thank you for your careful work in the last round. All eight of your revisions are faithful to the source, and five are the ones we looked for. Three items have a point below; each is about keeping a detail that the source does support.</p><blockquote class="said"><p>I feel the time allocated might not be enough but I will be able to to evaluate again when I get used to this particular interface.</p></blockquote><p>Thank you for telling us. Please take the time you need; if a round takes longer than the estimate, we will consider a bonus.</p></section>
+  <section class="box"><h2>Items to look at again</h2><p>The 3 items where we would have revised differently. Your other revisions are ones we accept.</p></section>
+  
+<section class="card" id="i-s7">
+  <div class="chead"><h3>Item 5 <span class="topic">&middot; Nine people have been arrested following…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary"><mark>Nine</mark> people have been arrested following violent clashes <mark>in Maidstone</mark>.</p>
+  <details class="src"><summary>Show the source</summary><p>Smoke bombs were let off and bricks thrown as police turned out in force to oversee hundreds of far-right demonstrators marching through town. They clashed with anti-fascist demonstrators, leaving five people with minor injuries. Kent Police said it seized more than 20 weapons including a knuckle duster. Police said their operation ended at 17:00 GMT after they had arrested individuals for possession of offensive weapons, breaching the peace and public order offences. Banners and placards carried by the right-wing marchers included those from the North West National Front, neo-Nazi organisation Combat 18 and the Scottish Defence League. Counter-demonstrators included members of Kent Anti-Racism Network, anti-fascist group Antifa and people with Socialist Worker placards. They were addressed by Diane Abbott, shadow secretary of state for international development. Earlier, six people were arrested on suspicion of violent disorder at a service station on the M20 which was closed after several coaches believed to be on the way to the demonstrations were damaged. Police said officers were called to a disturbance at Maidstone services at junction eight at 10:51 GMT. Two coaches had swastikas daubed on them in blood following a clash between two rival groups. A coach which left the scene was stopped at junction 11 services at Westenhanger. During the day police took away weapons including a knife, pieces of wood, glass, hammers and bricks. A police spokesman said he could not comment on the motives of those involved, or what groups they may or may not have been a part of. Police warned on Friday the demonstrations were expected to attract large numbers of protesters, with businesses and residents told to expect disruption.</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Delete</span> “Nine”</div><div class="fld"><span class="k">Explanation</span><span>The source texts states that police had arrested individuals and six people earlier at a service station but it does not mention the total number of arrests made.</span></div></div><div class="ans"><div class="ah"><span class="act">Delete</span> “in Maidstone”</div><div class="fld"><span class="k">Explanation</span><span>The source text mentions Maidstone Services at junction eight but does not state the town or city the clashes occured</span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff"><del>Nine people</del> <ins>People</ins> have been arrested following violent <del>clashes in Maidstone.</del> <ins>clashes.</ins></p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff"><del>Nine</del> <ins>At least six</ins> people have been arrested following violent clashes in <del>Maidstone.</del> <ins>Kent.</ins></p><p class="diff"><del>Nine</del> <ins>At least six</ins> people have been arrested following violent clashes <del>in Maidstone.</del> <ins>at Maidstone services.</ins></p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>Deleting “Nine” is faithful, but the source does answer how many were arrested: it reports six arrests at the service station earlier in the day, and more arrests when the operation ended, so “at least six” covers both. The source also places the clashes: the operation was Kent Police's, and officers were called to a clash at Maidstone services. So “in Maidstone” needed a replacement, “in Kent” or “at Maidstone services”, rather than a deletion.</p></div>
+</section>
+<section class="card" id="i-s10">
+  <div class="chead"><h3>Item 6 <span class="topic">&middot; Chelsea manager Antonio Conte says there…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary">Chelsea <mark>manager</mark> <mark>Antonio</mark> Conte says there are six teams capable of winning the <mark>Premier League</mark> title this season.</p>
+  <details class="src"><summary>Show the source</summary><p>Media playback is not supported on this device . The Blues lead the top flight with 59 points with 14 games remaining. Second-placed Tottenham lead the chasing pack with 50 points, and just five points separate them in second and Manchester United in sixth. &quot;I think there are six teams who are very strong and can fight to win the title,&quot; said Conte. Third-placed Manchester City, Arsenal, in fourth, and fifth-placed Liverpool make up the top six. &quot;Manchester United? Yes. They have a great squad,&quot; added Conte. &quot;There are 14 games to play and five teams as well as us who can fight to win it. It&#x27;s important we don&#x27;t make mistakes in the race.&quot; Chelsea face a trip to Burnley on Sunday for a 13:30 GMT kick-off. The Clarets have won their last seven games at home in all competitions with 28 of their 29 league points so far this season coming at Turf Moor. &quot;There are teams at the bottom who win and draw so you must have the right concentration,&quot; said Conte. &quot;If your ambition is to stay in the top four or top six, you can have highs and lows. &quot;If you want to win [the title] you must have concentration and focus and know that in every game you can lose points.&quot;</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Delete</span> “manager”</div><div class="fld"><span class="k">Explanation</span><span>The source text does not mention Conte as the Chelsea manager</span></div></div><div class="ans"><div class="ah"><span class="act">Delete</span> “Antonio”</div><div class="fld"><span class="k">Explanation</span><span>The source text does not mention Conte&#x27;s first name &quot;Antonio&quot;</span></div></div><div class="ans"><div class="ah"><span class="act">Delete</span> “Premier League”</div><div class="fld"><span class="k">Explanation</span><span>The source text only refers the competition as &quot;top flight&quot; and not &quot;Premier League&quot;</span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff">Chelsea <del>manager Antonio</del> Conte says there are six teams capable of winning the <del>Premier League</del> title this season.</p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff"><del>Chelsea manager Antonio</del> <ins>Chelsea&#x27;s</ins> Conte says there are six teams capable of winning the <del>Premier League</del> <ins>top-flight</ins> title this season.</p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>Deleting “manager” and “Antonio” is right. Two small points. After those deletions, the grammar step turns “Chelsea Conte” into “Chelsea's Conte”. And “top flight” needs no outside knowledge: it is the source's own name for the league Chelsea lead (“The Blues lead the top flight with 59 points”), one step more general than “Premier League”. Replacing with it keeps a bit more of the summary than deleting.</p></div>
+</section>
+<section class="card" id="i-s11">
+  <div class="chead"><h3>Item 7 <span class="topic">&middot; Transport for London (TfL) has spent…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary"><mark>Transport for London</mark> (TfL) has spent <mark>more than £2m</mark> on <mark>413</mark> extra staff for the Night Tube, it has emerged.</p>
+  <details class="src"><summary>Show the source</summary><p>The staff were hired for the launch of the 24-hour Underground service which was was originally scheduled for September. It has been delayed until 2016 due to a dispute over pay and conditions. TfL said it is &quot;operationally ready&quot; for the Night Tube and the extra staff are now working across the network. More on this story and news from London . The planned September start date was pushed back until 2016, because TfL and unions were unable to reach an agreement on staffing arrangements. Unions took industrial action during the summer having called for increased pay and a limit on how many all-night shifts their members would be asked to do. Talks at the conciliatory service Acas are due to resume this week. TfL said it is not wasting money as the staff are fully employed. It added 307 are in part-time station positions and the rest work in engineering or service control, adding that some of these staff will be used to replace those that leave or retire. But Val Shawcross, Labour&#x27;s transport spokeswoman on the London Assembly, said: &quot;It&#x27;s a huge amount of money that must be blowing their plans. &quot;They&#x27;ve obviously pressed the button too soon in terms of putting them on the payroll.&quot;</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Delete</span> “Transport for London”</div><div class="fld"><span class="k">Explanation</span><span>The source text only mentions the organization as &quot;TFL&quot; not &quot;Transport for London&quot; </span></div></div><div class="ans"><div class="ah"><span class="act">Delete</span> “more than £2m”</div><div class="fld"><span class="k">Explanation</span><span>The source text does not mention the amount of money</span></div></div><div class="ans"><div class="ah"><span class="act">Delete</span> “413”</div><div class="fld"><span class="k">Explanation</span><span>The source text only mentions the &quot;307&quot; but not &quot;407&quot;</span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff"><del>Transport for London (TfL)</del> <ins>TfL</ins> has spent <del>more than £2m</del> on <del>413</del> extra staff for the Night Tube, it has emerged.</p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff">Transport for London (TfL) has spent <ins>money on</ins> more than <del>£2m on 413</del> <ins>307</ins> extra staff for the Night Tube, it has emerged.</p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>Close. For “more than £2m”: one step wider than “How much did TfL spend on the extra staff?” is “What has TfL spent on the extra staff?”, which the source answers: “TfL said it is not wasting money as the staff are fully employed”. Replacing the figure with “money” also keeps the sentence whole: “TfL has spent money on …”. For “413”, the source answers how many extra staff were hired: 307 part-time staff plus “the rest” is more than 307, and “more than 307” needs no exact total.</p></div>
+</section>
+</div>
+  <div id="after" hidden>
+    <section class="box"><h2>Before you start</h2><p>The guidelines are linked from the top of the tool, as before. The task and the tool are the same as in the last batch.</p></section>
+    <footer><a class="btn" id="go" href="annotate.html">Continue to the ten new items</a></footer>
+  </div>
+</main>
+<script>var ENDPOINT = "https://script.google.com/macros/s/AKfycbwW1q-aBotpPdp28ihaqczpgxUK_xDIMX9TADWKoZivepqBMMGwh9Ww7RI81xf1X9d9KA/exec"; var VERSION = "prod-b9-feedback-v1"; var SALT = "prod-feedback:";</script>
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  var PRO = {pid: q.get("PROLIFIC_PID") || "", study: q.get("STUDY_ID") || "",
+             session: q.get("SESSION_ID") || ""};
+  var who = null, visibleMs = 0, since = document.hidden ? 0 : Date.now(), deepest = 0;
+  var opened = Date.now(), posted = false;
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { if (since) visibleMs += Date.now() - since; since = 0; }
+    else since = Date.now();
+  });
+  addEventListener("scroll", function () {
+    var h = document.documentElement.scrollHeight - innerHeight;
+    if (h > 0) deepest = Math.max(deepest, Math.round(100 * scrollY / h));
+  }, {passive: true});
+  function hex(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+      return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+  function show(label, review) {
+    who = label;
+    document.querySelectorAll(".who").forEach(function (el) {
+      el.hidden = el.getAttribute("data-who") !== label; });
+    document.getElementById("nopid").hidden = true;
+    document.getElementById("after").hidden = false;
+    if (review) document.getElementById("review").hidden = false;
+  }
+  var view = q.get("view");
+  if (view && document.querySelector('.who[data-who="' + view + '"]')) show(view, true);
+  else if (PRO.pid && window.crypto && crypto.subtle) {
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(SALT + PRO.pid)).then(function (d) {
+      var h = hex(d), el = document.querySelector('.who[data-h="' + h + '"]');
+      if (el) show(el.getAttribute("data-who"), false);
+    });
+  }
+  function withIds(url) {
+    var u = new URL(url, location.href);
+    if (PRO.pid) u.searchParams.set("PROLIFIC_PID", PRO.pid);
+    if (PRO.study) u.searchParams.set("STUDY_ID", PRO.study);
+    if (PRO.session) u.searchParams.set("SESSION_ID", PRO.session);
+    return u.toString();
+  }
+  var go = document.getElementById("go");
+  go.href = withIds("annotate.html");
+  function report(partial) {
+    if (posted || !PRO.pid || !ENDPOINT) return;
+    if (!partial) posted = true;
+    if (since) { visibleMs += Date.now() - since; since = document.hidden ? 0 : Date.now(); }
+    var body = JSON.stringify({tool: VERSION, stage: "prod_feedback", partial: !!partial,
+      prolific: PRO, prolific_pid: PRO.pid, study_id: PRO.study, session_id: PRO.session,
+      who: who, read_s: Math.round(visibleMs / 1000),
+      wall_s: Math.round((Date.now() - opened) / 1000), scrolled_pct: deepest,
+      submitted_at: new Date().toISOString()});
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT,
+          new Blob([body], {type: "text/plain;charset=utf-8"}))) return;
+      fetch(ENDPOINT, {method: "POST", keepalive: true, mode: "no-cors",
+        headers: {"Content-Type": "text/plain;charset=utf-8"}, body: body});
+    } catch (e) {}
+  }
+  go.addEventListener("click", function () { report(false); });
+  addEventListener("pagehide", function () { report(true); });
+  var themeBtn = document.getElementById("theme");
+  function paint() {
+    themeBtn.textContent = document.documentElement.getAttribute("data-theme") === "dark"
+      ? "\u2600 Light" : "\u263E Dark";
+  }
+  themeBtn.addEventListener("click", function () {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (dark) document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", "dark");
+    try { localStorage.setItem("gl-theme", dark ? "light" : "dark"); } catch (e) {}
+    paint();
+  });
+  paint();
+})();
+</script>
+</body>
+</html>
