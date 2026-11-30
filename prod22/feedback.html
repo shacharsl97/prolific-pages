@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minimal factual revision - feedback on your last round</title>
+<script>try{if(localStorage.getItem("gl-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fbfaf8;--panel:#ffffff;--ink:#f4f2ee;--line:#e2ded7;--text:#1c1b19;
+      --dim:#6a6660;--accent:#1f4e79;--on-accent:#ffffff;--mark:#fde9a8;--mark-line:#e0c25a;
+      --ok:#2f6b45;--ok-bg:#eaf4ee;--part:#8a5a00;--part-bg:#fbf1dc;--bad:#9b2c2c;--bad-bg:#fbeaea;
+      --del:#9b2c2c;--del-bg:#fbeaea;--ins:#2f6b45;--ins-bg:#e3f2e8;color-scheme:light}
+:root[data-theme="dark"]{--bg:#15171a;--panel:#1c1f23;--ink:#22262b;--line:#2e3237;
+      --text:#e8e6e2;--dim:#9a968f;--accent:#7fb2e0;--on-accent:#10243a;--mark:#4a3f16;
+      --mark-line:#8a7322;--ok:#7fc79b;--ok-bg:#18261e;--part:#e0b25c;--part-bg:#2a2214;
+      --bad:#e88b8b;--bad-bg:#2c1a1a;--del:#e88b8b;--del-bg:#2c1a1a;--ins:#7fc79b;
+      --ins-bg:#16271d;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;
+     line-height:1.6;padding:0 0 90px}
+.wrap{max-width:800px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);padding:12px 0}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600}
+h2{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600;margin-bottom:8px}
+h3{font-family:'Newsreader',Georgia,serif;font-size:18px;font-weight:600}
+.sub,.dim{color:var(--dim)}
+.sub{font-size:12px}
+.spacer{flex:1}
+.barbtn{font:inherit;font-size:12.5px;border:1px solid var(--line);background:transparent;
+        color:var(--text);border-radius:999px;padding:5px 13px;cursor:pointer}
+.box,.card,.q{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+              padding:18px 20px;margin:16px 0}
+.box p,.card p,.q p{font-size:14.5px;margin-bottom:8px}
+.box ol,.box ul,.card ol,.card ul{margin:4px 0 8px 22px;font-size:14.5px}
+.box li,.card li{margin-bottom:6px}
+.btn{background:var(--accent);border:1px solid var(--accent);color:var(--on-accent);
+     border-radius:7px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;
+     text-decoration:none;display:inline-block;font-family:inherit}
+.hidden{display:none}
+
+.chead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;
+       margin-bottom:6px}
+.topic{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:13.5px;font-weight:400;
+       color:var(--dim)}
+.verdict{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;
+         border:1px solid currentColor;white-space:nowrap}
+.verdict.ok{color:var(--ok);background:var(--ok-bg)}
+.verdict.part{color:var(--part);background:var(--part-bg)}
+.verdict.bad{color:var(--bad);background:var(--bad-bg)}
+.tally{line-height:2.1}
+.tally a{color:var(--accent)}
+.lbl{font-size:11px !important;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);
+     font-weight:600;margin:16px 0 5px !important}
+.summary{font-family:'Newsreader',Georgia,serif;font-size:16.5px !important;line-height:1.65}
+mark{background:var(--mark);color:inherit;box-shadow:0 0 0 1px var(--mark-line);border-radius:2px}
+details.src{margin:6px 0 0;font-size:13.5px}
+details.src summary{cursor:pointer;color:var(--accent);font-size:13px}
+details.src p{background:var(--ink);border:1px solid var(--line);border-radius:8px;
+              padding:10px 12px;margin-top:6px;font-size:13.5px !important;white-space:pre-wrap}
+.ans{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:6px 0}
+.ah{font-size:14px}
+.act{font-weight:600}
+.fld{display:flex;gap:8px;font-size:13.5px;flex-wrap:wrap}
+.fld .k,.gram .k{color:var(--dim);min-width:92px;font-size:12px;text-transform:uppercase;
+                 letter-spacing:.04em;padding-top:2px}
+.diff{font-family:'Newsreader',Georgia,serif;font-size:16px !important;background:var(--ink);
+      border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+del{color:var(--del);background:var(--del-bg);text-decoration:line-through}
+ins{color:var(--ins);background:var(--ins-bg);text-decoration:none}
+.comment{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:14px 0 4px}
+.gram{display:flex;gap:8px;flex-wrap:wrap;background:var(--part-bg);border-radius:8px;
+      padding:8px 12px;margin:8px 0}
+.gram p{margin:0 !important}
+.why ol{margin-left:22px}
+#review{background:var(--part-bg);color:var(--part);font-size:13px;padding:6px 12px;
+        border-radius:8px;margin-top:14px}
+footer{margin:26px 0 0;text-align:center}
+@media (max-width:560px){.box,.card{padding:14px 14px}.fld .k{min-width:0}}
+
+.said{margin:12px 0 6px;padding:8px 12px;border-left:3px solid var(--line);background:var(--panel);
+      border-radius:0 6px 6px 0}
+.said p{margin:0;font-style:italic;color:var(--dim)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Minimal factual revision <span class="sub">&mdash; feedback on your last round</span></h1>
+  <span class="spacer"></span>
+  <button type="button" class="barbtn" id="theme"></button>
+</div></header>
+<main class="wrap">
+  <p id="review" hidden>Review view: this is the page as the annotator will see it.</p>
+  <section class="box"><p>Thank you for your work in the last batch. This page has our feedback on it: our replies to your comments and, where there are any, the items where we would have revised differently. Please read it before you start the ten new items.</p></section>
+  <section class="box" id="nopid"><p>This page was opened without a recognised Prolific ID.
+    If you came from Prolific, go back and use the study link there rather than a copied
+    address.</p></section>
+  
+<div class="who" data-who="a" data-h="62382e78688af4bf4f272d74011c06e3cdac1db4c7b7af5e50ad048654889a6d" hidden>
+  <section class="box"><h2>About your comments</h2><p>Thank you for your work on the last batch. Eight of your revisions are ones we accept, and two items have a point below; here are also our answers to your comments.</p><blockquote class="said"><p>I think a few more examples of when to replace rather than delete might be useful, particularly when part of a marked statement is supported by the source but another part isn't. Sometimes the difference between the two isn't immediately obvious.</p></blockquote><p>Thank you, we will add examples of this case to the guidelines. Until then, the rule is: split the span, keep the part the source supports, and replace or delete only the part it does not.</p><blockquote class="said"><p>I think the revision and grammar correction boxes could be made a little clearer. When you go back and change an earlier answer, the grammar correction doesn't automatically update, which makes it quite easy to overlook something. I also thing adjust the highlighted spans could be made slightly more user-friendly.</p></blockquote><p>Thank you. The grammar box stops following the revision once you type in it, so that your grammar fixes are not overwritten. After you change an earlier answer, the button “Copy the revision above down” brings the new revision into the grammar box, where you redo your grammar fixes, and the tool asks you to tick the grammar check again. We will look at making the span adjustment easier to use.</p><blockquote class="said"><p>The main difficulty was knowing how much of statement to remove when only part of it was unsupported. Deleting the entire statement could mean losing information that was actually correct, but deleting just the highlighted words sometimes left a sentence that didn't make grammatical sense.</p></blockquote><p>Remove only the unsupported part and keep everything the source supports. If that leaves a broken sentence, the grammar step is the place to repair it, adding no new content.</p><blockquote class="said"><p>Coming up with the most specific question (Qmax) was sometimes difficult, especially when the source supported the general information but didn't confirm a particular detail.</p></blockquote><p>In that case the most specific question is the one the source still answers: it asks for the general information, and the detail the source does not confirm drops out of the revision.</p><blockquote class="said"><p>The issue was that the source supported part of the statement but didn't establish the chronology suggested in the summary. Removing the whole statement meant losing some correct information, so it needed to be reworded without introducing anything that the source didn't actually confirm.</p></blockquote><p>Your reading is right: the source supports the booby traps but not the order. Item b11-04 below shows a replacement that keeps them.</p><blockquote class="said"><p>I quite like the final confirmation asking whether any correction information has been lost. It encourages me to double-check my work rather than simply move on to the next question. A few more examples covering the trickier situations would make the process easier to follow I think. Thank you so much for these studies so far, I am still really enjoying them.</p></blockquote><p>Thank you, we're glad it helps, and we will keep the trickier cases in mind when we add examples to the guidelines.</p></section>
+  <section class="box"><h2>Items to look at again</h2><p>The 2 items where we would have revised differently. Your other revisions are ones we accept.</p></section>
+  
+<section class="card" id="a-b11-01">
+  <div class="chead"><h3>Item 1 <span class="topic">&middot; A 93-year-old former Waffen SS soldier…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary">A <mark>93-year-old</mark> former Waffen SS soldier convicted of murdering three <mark>Dutch civilians during World War Two</mark> has been transferred to prison.</p>
+  <details class="src"><summary>Show the source</summary><p>Heinrich Boere, who is in a wheelchair, was taken by ambulance from his nursing home in Germany to a prison hospital. He was sentenced in March 2010 after confessing to the killings. A German court rejected an appeal against his jail term and a medical expert said he was fit to serve his sentence at a &quot;suitable&quot; facility. During his trial, Boere had admitted to the killings in 1944, but said he had been acting on orders from his superiors. He shot dead Fritz Bicknese, a chemist and father of 12; Frans Kusters, a Dutch resistance member who owned a bicycle shop; and Teun de Groot, who helped Jews go into hiding. Boere argued that he risked being sent to a concentration camp if he refused to carry out the shootings. &quot;At no time in 1944 did I act with the feeling that I was committing a crime,&quot; he told the court during his trial, but added that 65 years later he saw things from a different perspective. The presiding judge, Gerd Nohl, said all three killings had been carried out &quot;on a totally random basis&quot; and constituted murder. Boere was born in Germany to a Dutch father and a German mother but grew up in the Dutch town of Maastricht. He joined the Waffen SS when the Nazis overran his hometown in 1940. In 1947 he escaped from a prisoner of war camp in the Netherlands and returned to Germany. A tribunal in Amsterdam sentenced him to death for the killings in his absence in 1949, but this was later commuted to life in prison. He was never extradited and a German court ruled in the 1980s that the Dutch trial had been unfair because Boere had not been present. In April 2008, more than 60 years after the killings, he was indicted in Germany. After legal arguments about whether he was well enough to stand trial he was eventually convicted last year.</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Delete</span> “93-year-old”</div><div class="fld"><span class="k">Explanation</span><span>The source does not specify Boere&#x27;s age. It cannot be reliably inferred from the information provided.</span></div></div><div class="ans"><div class="ah"><span class="act">Replace</span> “Dutch civilians during World War Two”</div><div class="fld"><span class="k">Question</span><span>Who was Boere convicted of murdering and when?</span></div><div class="fld"><span class="k">Source sentence</span><span>During his trial, Boere had admitted to the killings in 1944, but said he had been acting on orders from his superiors. He shot dead Fritz Bicknese, a chemist and father of 12; Frans Kusters, a Dutch resistance member who owned a bicycle shop; and Teun de Groot, who helped Jews go into hiding.</span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff">A <del>93-year-old</del> former Waffen SS soldier convicted of murdering three <del>Dutch civilians during World War Two</del> <ins>people in 1944</ins> has been transferred to prison.</p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff">A <del>93-year-old</del> former Waffen SS soldier convicted of murdering three <del>Dutch</del> civilians <del>during World War Two</del> <ins>in 1944</ins> has been transferred to prison.</p><p class="diff">A <del>93-year-old</del> former Waffen SS soldier convicted of murdering three <del>Dutch</del> civilians <del>during World War Two</del> has been transferred to prison.</p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>Deleting “93-year-old” is right. For the second span, “people in 1944” is faithful, but the source does say that the victims were civilians, so “civilians in 1944” stays a bit closer to the original intent.</p></div>
+</section>
+<section class="card" id="a-b11-04">
+  <div class="chead"><h3>Item 4 <span class="topic">&middot; James Holmes surrendered to police seven…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary">James Holmes surrendered to police seven minutes after a 911 call reported a massacre at the Century Aurora 16 Multiplex in Aurora, Colorado. Jurors begin examining those minutes Monday in a trial experts say could last months. Prosecutors seek the death penalty; Holmes pleaded not guilty by reason of insanity. Police say he left a midnight showing of &quot;The Dark Knight Rises&quot; on July 20, 2012, returned in protective gear, threw tear gas and opened fire, killing 12 and wounding 70, <mark>then booby-trapped</mark> his apartment. Holmes, a former neuroscience doctoral student, faces 165 counts. He offered to plead guilty to avoid execution, but the district attorney refused. A judge ordered restraints and an additional sanity exam. Jury selection took four months, producing 19 women and five men.</p>
+  <details class="src"><summary>Show the source</summary><p>Seven minutes after an Aurora, Colorado, theatergoer called 911 to report a massacre in progress, suspect James Holmes surrendered to police, a dozen dead bodies allegedly in his wake. On Monday, jurors will thoroughly examine those seven minutes in a trial that experts say could last months. The prosecution has said it will seek the death penalty. Holmes has pleaded not guilty by reason of insanity. Jurors will also be asked to consider events that occurred before and after the July 20, 2012, shooting -- namely, evidence that appears to show Holmes planned his attack, even going so far as to buy his movie ticket 12 days before, along with police allegations that officers who arrived to search Holmes&#x27; apartment had to navigate booby traps incorporating gasoline and grenades. According to police, Holmes attended the midnight showing of &quot;The Dark Knight Rises&quot; at the Century Aurora 16 Multiplex Theater but left through a rear door alongside the movie screen, propping it open behind him. Holmes returned in &quot;head-to-toe protective gear,&quot; including a gas mask, about 18 minutes into the movie, police said, and threw two tear gas canisters into the theater before opening fire with an AR-15 rifle, a 12-gauge shotgun and at least one .40-caliber handgun. The attack killed 12 people and wounded another 70, a level of violence not seen in Colorado since the Columbine High School shooting. Five days later, authorities discovered a package in a University of Colorado-Denver mail room that police say Holmes apparently sent. Colorado authorities had no previous contact with Holmes, outside of a 2011 speeding summons, and he graduated in 2010 from the University of California, Riverside, with highest honors and a bachelor&#x27;s degree in neuroscience. He enrolled as a doctoral candidate in the University of Colorado School of Medicine&#x27;s neuroscience program in 2011 but dropped out the following year without providing a reason, according to a university spokeswoman. Holmes faces 165 counts, including murder and attempted murder charges, but there have already been some notable legal battles in the run-up to the actual trial. In March 2013, Holmes offered to plead guilty so he could avoid the death penalty, a deal the district attorney declined. A few months later, a judge ruled that Holmes had to be restrained during the trial, via a hidden harness anchored to the floor. The defense filed an objection, conceding that Holmes exacted the violence but blaming his actions on mental illness. &quot;Mr. Holmes suffers from a severe mental illness and was in the throes of a psychotic episode when he committed the acts that resulted in the tragic loss of life and injuries sustained by movie goers on July 20, 2012,&quot; the motion said. Judge Carlos Samour last year ordered Holmes to submit to an additional sanity exam, saying that the previous test, conducted in 2013 at the Colorado Mental Health Institute at Pueblo, was &quot;incomplete and inadequate.&quot; Jury selection began in January, and after a four-month process, 12 jurors and alternates, composed of 19 women and five men, were selected.</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Replace</span> “then booby-trapped his apartment” <span class="dim">(you adjusted it from “then booby-trapped”)</span></div><div class="fld"><span class="k">Question</span><span>What did police allege about Holmes&#x27; apartment?</span></div><div class="fld"><span class="k">Source sentence</span><span>police allegations that officers who arrived to search Holmes&#x27; apartment had to navigate booby traps incorporating gasoline and grenades. </span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff">Police say he left a midnight showing of &quot;The Dark Knight Rises&quot; on July 20, 2012, returned in protective gear, threw tear gas and opened fire, killing 12 and wounding <del>70, then booby-trapped</del> <ins>70. Police also reported hazards at</ins> his apartment.</p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff">Police say he left a midnight showing of &quot;The Dark Knight Rises&quot; on July 20, 2012, returned in protective gear, threw tear gas and opened fire, killing 12 and wounding 70, <del>then</del> <ins>and had</ins> booby-trapped his apartment.</p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>Close. Only the order is unsupported: the source does say his apartment was booby-trapped (“officers who arrived to search Holmes' apartment had to navigate booby traps incorporating gasoline and grenades”). “Police also reported hazards at his apartment” is faithful but vaguer; replacing “then booby-trapped” with “and had booby-trapped” keeps that supported part.</p></div>
+</section>
+</div>
+  <div id="after" hidden>
+    <section class="box"><h2>Before you start</h2><p>The guidelines are linked from the top of the tool, as before. The task and the tool are the same as in the last batch.</p></section>
+    <footer><a class="btn" id="go" href="annotate.html">Continue to the ten new items</a></footer>
+  </div>
+</main>
+<script>var ENDPOINT = "https://script.google.com/macros/s/AKfycbwW1q-aBotpPdp28ihaqczpgxUK_xDIMX9TADWKoZivepqBMMGwh9Ww7RI81xf1X9d9KA/exec"; var VERSION = "prod-b22-feedback-v1"; var SALT = "prod-feedback:";</script>
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  var PRO = {pid: q.get("PROLIFIC_PID") || "", study: q.get("STUDY_ID") || "",
+             session: q.get("SESSION_ID") || ""};
+  var who = null, visibleMs = 0, since = document.hidden ? 0 : Date.now(), deepest = 0;
+  var opened = Date.now(), posted = false;
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { if (since) visibleMs += Date.now() - since; since = 0; }
+    else since = Date.now();
+  });
+  addEventListener("scroll", function () {
+    var h = document.documentElement.scrollHeight - innerHeight;
+    if (h > 0) deepest = Math.max(deepest, Math.round(100 * scrollY / h));
+  }, {passive: true});
+  function hex(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+      return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+  function show(label, review) {
+    who = label;
+    document.querySelectorAll(".who").forEach(function (el) {
+      el.hidden = el.getAttribute("data-who") !== label; });
+    document.getElementById("nopid").hidden = true;
+    document.getElementById("after").hidden = false;
+    if (review) document.getElementById("review").hidden = false;
+  }
+  var view = q.get("view");
+  if (view && document.querySelector('.who[data-who="' + view + '"]')) show(view, true);
+  else if (PRO.pid && window.crypto && crypto.subtle) {
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(SALT + PRO.pid)).then(function (d) {
+      var h = hex(d), el = document.querySelector('.who[data-h="' + h + '"]');
+      if (el) show(el.getAttribute("data-who"), false);
+    });
+  }
+  function withIds(url) {
+    var u = new URL(url, location.href);
+    if (PRO.pid) u.searchParams.set("PROLIFIC_PID", PRO.pid);
+    if (PRO.study) u.searchParams.set("STUDY_ID", PRO.study);
+    if (PRO.session) u.searchParams.set("SESSION_ID", PRO.session);
+    return u.toString();
+  }
+  var go = document.getElementById("go");
+  go.href = withIds("annotate.html");
+  function report(partial) {
+    if (posted || !PRO.pid || !ENDPOINT) return;
+    if (!partial) posted = true;
+    if (since) { visibleMs += Date.now() - since; since = document.hidden ? 0 : Date.now(); }
+    var body = JSON.stringify({tool: VERSION, stage: "prod_feedback", partial: !!partial,
+      prolific: PRO, prolific_pid: PRO.pid, study_id: PRO.study, session_id: PRO.session,
+      who: who, read_s: Math.round(visibleMs / 1000),
+      wall_s: Math.round((Date.now() - opened) / 1000), scrolled_pct: deepest,
+      submitted_at: new Date().toISOString()});
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT,
+          new Blob([body], {type: "text/plain;charset=utf-8"}))) return;
+      fetch(ENDPOINT, {method: "POST", keepalive: true, mode: "no-cors",
+        headers: {"Content-Type": "text/plain;charset=utf-8"}, body: body});
+    } catch (e) {}
+  }
+  go.addEventListener("click", function () { report(false); });
+  addEventListener("pagehide", function () { report(true); });
+  var themeBtn = document.getElementById("theme");
+  function paint() {
+    themeBtn.textContent = document.documentElement.getAttribute("data-theme") === "dark"
+      ? "\u2600 Light" : "\u263E Dark";
+  }
+  themeBtn.addEventListener("click", function () {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (dark) document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", "dark");
+    try { localStorage.setItem("gl-theme", dark ? "light" : "dark"); } catch (e) {}
+    paint();
+  });
+  paint();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minimal factual revision - feedback on your last round</title>
+<script>try{if(localStorage.getItem("gl-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fbfaf8;--panel:#ffffff;--ink:#f4f2ee;--line:#e2ded7;--text:#1c1b19;
+      --dim:#6a6660;--accent:#1f4e79;--on-accent:#ffffff;--mark:#fde9a8;--mark-line:#e0c25a;
+      --ok:#2f6b45;--ok-bg:#eaf4ee;--part:#8a5a00;--part-bg:#fbf1dc;--bad:#9b2c2c;--bad-bg:#fbeaea;
+      --del:#9b2c2c;--del-bg:#fbeaea;--ins:#2f6b45;--ins-bg:#e3f2e8;color-scheme:light}
+:root[data-theme="dark"]{--bg:#15171a;--panel:#1c1f23;--ink:#22262b;--line:#2e3237;
+      --text:#e8e6e2;--dim:#9a968f;--accent:#7fb2e0;--on-accent:#10243a;--mark:#4a3f16;
+      --mark-line:#8a7322;--ok:#7fc79b;--ok-bg:#18261e;--part:#e0b25c;--part-bg:#2a2214;
+      --bad:#e88b8b;--bad-bg:#2c1a1a;--del:#e88b8b;--del-bg:#2c1a1a;--ins:#7fc79b;
+      --ins-bg:#16271d;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;
+     line-height:1.6;padding:0 0 90px}
+.wrap{max-width:800px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);padding:12px 0}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600}
+h2{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600;margin-bottom:8px}
+h3{font-family:'Newsreader',Georgia,serif;font-size:18px;font-weight:600}
+.sub,.dim{color:var(--dim)}
+.sub{font-size:12px}
+.spacer{flex:1}
+.barbtn{font:inherit;font-size:12.5px;border:1px solid var(--line);background:transparent;
+        color:var(--text);border-radius:999px;padding:5px 13px;cursor:pointer}
+.box,.card,.q{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+              padding:18px 20px;margin:16px 0}
+.box p,.card p,.q p{font-size:14.5px;margin-bottom:8px}
+.box ol,.box ul,.card ol,.card ul{margin:4px 0 8px 22px;font-size:14.5px}
+.box li,.card li{margin-bottom:6px}
+.btn{background:var(--accent);border:1px solid var(--accent);color:var(--on-accent);
+     border-radius:7px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;
+     text-decoration:none;display:inline-block;font-family:inherit}
+.hidden{display:none}
+
+.chead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;
+       margin-bottom:6px}
+.topic{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:13.5px;font-weight:400;
+       color:var(--dim)}
+.verdict{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;
+         border:1px solid currentColor;white-space:nowrap}
+.verdict.ok{color:var(--ok);background:var(--ok-bg)}
+.verdict.part{color:var(--part);background:var(--part-bg)}
+.verdict.bad{color:var(--bad);background:var(--bad-bg)}
+.tally{line-height:2.1}
+.tally a{color:var(--accent)}
+.lbl{font-size:11px !important;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);
+     font-weight:600;margin:16px 0 5px !important}
+.summary{font-family:'Newsreader',Georgia,serif;font-size:16.5px !important;line-height:1.65}
+mark{background:var(--mark);color:inherit;box-shadow:0 0 0 1px var(--mark-line);border-radius:2px}
+details.src{margin:6px 0 0;font-size:13.5px}
+details.src summary{cursor:pointer;color:var(--accent);font-size:13px}
+details.src p{background:var(--ink);border:1px solid var(--line);border-radius:8px;
+              padding:10px 12px;margin-top:6px;font-size:13.5px !important;white-space:pre-wrap}
+.ans{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:6px 0}
+.ah{font-size:14px}
+.act{font-weight:600}
+.fld{display:flex;gap:8px;font-size:13.5px;flex-wrap:wrap}
+.fld .k,.gram .k{color:var(--dim);min-width:92px;font-size:12px;text-transform:uppercase;
+                 letter-spacing:.04em;padding-top:2px}
+.diff{font-family:'Newsreader',Georgia,serif;font-size:16px !important;background:var(--ink);
+      border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+del{color:var(--del);background:var(--del-bg);text-decoration:line-through}
+ins{color:var(--ins);background:var(--ins-bg);text-decoration:none}
+.comment{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:14px 0 4px}
+.gram{display:flex;gap:8px;flex-wrap:wrap;background:var(--part-bg);border-radius:8px;
+      padding:8px 12px;margin:8px 0}
+.gram p{margin:0 !important}
+.why ol{margin-left:22px}
+#review{background:var(--part-bg);color:var(--part);font-size:13px;padding:6px 12px;
+        border-radius:8px;margin-top:14px}
+footer{margin:26px 0 0;text-align:center}
+@media (max-width:560px){.box,.card{padding:14px 14px}.fld .k{min-width:0}}
+
+.said{margin:12px 0 6px;padding:8px 12px;border-left:3px solid var(--line);background:var(--panel);
+      border-radius:0 6px 6px 0}
+.said p{margin:0;font-style:italic;color:var(--dim)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Minimal factual revision <span class="sub">&mdash; feedback on your last round</span></h1>
+  <span class="spacer"></span>
+  <button type="button" class="barbtn" id="theme"></button>
+</div></header>
+<main class="wrap">
+  <p id="review" hidden>Review view: this is the page as the annotator will see it.</p>
+  <section class="box"><p>Thank you for your work in the last batch. This page has our feedback on it: our replies to your comments and, where there are any, the items where we would have revised differently. Please read it before you start the ten new items.</p></section>
+  <section class="box" id="nopid"><p>This page was opened without a recognised Prolific ID.
+    If you came from Prolific, go back and use the study link there rather than a copied
+    address.</p></section>
+  
+<div class="who" data-who="i" data-h="6a37cdf6fdcb982e44a49eceb0bcc76432c479e8ac05ea6de30c6ac7a1eb7e48" hidden>
+  <section class="box"><h2>About your last round</h2><p>Thank you for your work on the last batch. Seven of your revisions are ones we accept, and three items have a point below.</p></section>
+  <section class="box"><h2>Items to look at again</h2><p>The 3 items where we would have revised differently. Your other revisions are ones we accept.</p></section>
+  
+<section class="card" id="i-b9-03">
+  <div class="chead"><h3>Item 3 <span class="topic">&middot; The FBI is offering a $250,000…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary">The FBI is offering a $250,000 reward for information leading to the arrest of Arnaldo Jiminez, a fugitive on the FBI&#x27;s Top 10 Most Wanted list. Jiminez is wanted for <mark>allegedly stabbing his bride to death in her Burbank, Illinois apartment</mark> just hours after their wedding in 2012. Investigators have traced Jiminez&#x27;s movements from Chicago to Southern Illinois, Memphis, Tennessee, and Arkansas, before his cell phone was registered in Houston, Texas, and eventually traced to Hidalgo, Mexico. It is believed that Jiminez is hiding in Mexico, specifically in the Santiago Papasquiaro area or in Reynosa, Tamaulipas.</p>
+  <details class="src"><summary>Show the source</summary><p>FBI Top 10 Most Wanted fugitive wanted on serious charges in Texas, reward offered for information
+One of the fugitives on the FBI&#x27;s Top 10 Most Wanted is wanted on multiple charges in Texas, per officials from the department.
+According to the FBI, on May 11, 2012, a couple from Texas exchanged marriage vows and celebrated with a reception shortly after. Less than 48 hours later, per officials, the 26-year-old bride, Estrella Carrera, was tragically discovered in her apartment&#x27;s bathtub, still in her wedding attire, having succumbed to fatal stab wounds.
+The FBI has formally accused her newlywed, now 41-year-old Arnaldo Jiminez, of being responsible for this terrible crime. According to investigators, Jiminez allegedly stabbed Estrella while they were in his black four-door Maserati, and then he moved her lifeless body to the bathtub in her Burbank, Illinois apartment.
+The FBI&#x27;s pursuit of evidence in this case began with their focus on Jiminez&#x27;s movements. Officials stated that they discovered that on May 12, his cellphone signal was traced to various locations, spanning from Chicago to Southern Illinois, Memphis, Tennessee, and finally culminating in Arkansas, all within a single day. The following day, his cell phone was registered in Houston, Texas, and eventually traced to Hidalgo, Mexico, according to investigators.
+During the same year, law enforcement arrested Jiminez&#x27;s brother on drug-related charges, which led to the discovery of Arnaldo&#x27;s Maserati stored in the garage, according to a statement from the FBI. Traces of blood were found inside the vehicle, further supporting the theory that Jiminez may have committed the crime in the car before moving the body to the bathtub, per FBI officials.
+Investigators stated they suspect that Jiminez&#x27;s brother might have driven him to Mexico in the same vehicle and left him there. Since the night of the wedding, Jiminez has managed to elude authorities and remains unaccounted for. FBI officials believe he is likely in hiding in Mexico, specifically in the Santiago Papasquiaro area or in Reynosa, Tamaulipas.
+A $250,000 reward is being offered for information leading to Jimenez&#x27;s arrest, per officials.
+FBI officials also stated that Jimenez should be considered armed and dangerous. If you have any information concerning this person, please call 1-800-CALL-FBI or contact your nearest American Embassy or Consulate.</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Replace</span> “allegedly stabbing his bride to death in her Burbank, Illinois apartment”</div><div class="fld"><span class="k">Question</span><span>Where did Jimenez allegedly stab his bride to death?</span></div><div class="fld"><span class="k">Source sentence</span><span>According to investigators, Jiminez allegedly stabbed Estrella while they were in his black four-door Maserati, and then he moved her lifeless body to the bathtub in her Burbank, Illinois apartment.</span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff">Jiminez is wanted for allegedly stabbing <ins>Estrella while they were in</ins> his <del>bride to death in her Burbank, Illinois apartment</del> <ins>black four-door Maserati</ins> just hours after their wedding in 2012.</p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff">Jiminez is wanted for allegedly stabbing his bride to death in <del>her Burbank, Illinois apartment</del> <ins>his black four-door Maserati</ins> just hours after their wedding in 2012.</p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>Close. Only the place was wrong: the source says he stabbed her “while they were in his black four-door Maserati”. Replacing only “in her Burbank, Illinois apartment” keeps “his bride to death” from the summary, and “Estrella” is a name the summary has not introduced.</p></div>
+</section>
+<section class="card" id="i-b9-05">
+  <div class="chead"><h3>Item 5 <span class="topic">&middot; Researchers have extracted DNA from Altamura…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary">Researchers have extracted DNA from Altamura Man, making the fossil the oldest Neanderthal yet genetically sampled. Discovered in 1993 in Italy’s Lamalunga cave, the remarkably <mark>intact skeleton</mark> remained embedded in calcite formations, so scientists avoided removing it for fear of damage. Dating of the surrounding calcite suggests the bones are 128,000 to 187,000 years old. A small fragment from his shoulder blade was recently taken for analysis, <mark>confirming he was Homo neanderthalensis</mark>. Scientists hope sequencing his DNA will reveal more about Neanderthal evolution and early human history in Europe.</p>
+  <details class="src"><summary>Show the source</summary><p>About 150,000 years ago -- give or take 20,000 -- a guy fell into a well. Last month he made science history. The Altamura Man became the oldest Neanderthal to have his DNA extracted by researchers. It took them more than 20 years to get around to doing it. Scientists in southern Italy have known about him since 1993, when spelunkers spied his skull staring blankly back at them from its nook in the Lamalunga cave, deep under the town of Altamura. The cave explorers told researchers at the University of Bari what they&#x27;d found, according to their report published in March in the Journal of Human Evolution and Phys.org. Altamura Man&#x27;s intact skull and jumbled pile of bones made for a great specimen, but they were wedged into a panoply of stalactites and stony globules deposited by water dripping over them for tens of thousands of years. Researchers decided not to rescue the bones for fear that trying to ease them out of the cave&#x27;s calcified grip would shatter them and ruin Altamura Man. So, they left him forever a cave man. Calcite pebbles line the Neanderthal&#x27;s eye sockets, nose bone and an upper jaw like a hundred decorative piercings. Analysis of the calcite has shown the bones to be 128,000 to 187,000 years old. Scientists believe Altamura Man wound up in the cave at least that long ago after falling into a prehistoric well, then died in the caverns at its bottom of thirst or hunger. Recently, researchers made an exception, and toted off a chip from his right shoulder blade to the lab. Metrics taken of his skeleton confirm Altamura Man was a Homo neanderthalensis. He will spend perhaps endless eons glaring silently out of his cranny in the world&#x27;s most secluded spot, or, as Altamura&#x27;s archeological museum describes it, &quot;in the corner of a small cavity situated between the ground and the back wall.&quot; The scientists hope they will be able to sequence his DNA, to find out more about the evolution of all hominids -- including us. And to hear some of Altamura Man&#x27;s story about life in Neanderthals&#x27; early days in Europe, before he happened to stumble into that darned hole.</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Replace</span> “intact skeleton”</div><div class="fld"><span class="k">Question</span><span>What remained embedded in calcite formations?</span></div><div class="fld"><span class="k">Source sentence</span><span>Altamura Man&#x27;s intact skull and jumbled pile of bones made for a great specimen, but they were wedged into a panoply of stalactites and stony globules deposited by water dripping over them for tens of thousands of years. </span></div></div><div class="ans"><div class="ah"><span class="act">Not a hallucination</span> “confirming he was Homo neanderthalensis”</div><div class="fld"><span class="k">Reason</span><span>Recently, researchers made an exception, and toted off a chip from his right shoulder blade to the lab. Metrics taken of his skeleton confirm Altamura Man was a Homo neanderthalensis.</span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff">Discovered in 1993 in Italy’s Lamalunga cave, the remarkably intact <del>skeleton</del> <ins>skull and jumbled pile of bones</ins> remained embedded in calcite formations, so scientists avoided removing it for fear of damage.</p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff">Discovered in 1993 in Italy’s Lamalunga cave, the remarkably intact <del>skeleton</del> <ins>skull and jumbled pile of bones</ins> remained embedded in calcite formations, so scientists avoided removing <del>it</del> <ins>them</ins> for fear of damage.</p><p class="diff">A small fragment from his shoulder blade was recently taken for analysis, <ins>with measurements of his skeleton</ins> confirming he was Homo neanderthalensis.</p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>The first span is right. In the second, the summary ties the confirmation to the shoulder-blade fragment, but the source credits the skeleton (“Metrics taken of his skeleton confirm Altamura Man was a Homo neanderthalensis”), so a replacement such as “with measurements of his skeleton confirming he was Homo neanderthalensis” keeps the claim with its supported cause. The grammar step would also change “removing it” to “removing them” after the plural.</p></div>
+</section>
+<section class="card" id="i-b9-07">
+  <div class="chead"><h3>Item 7 <span class="topic">&middot; A Michigan church group is stranded…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary">A Michigan church group is stranded in Israel following attacks by Hamas and Israel&#x27;s subsequent lockdown of the West Bank. The group, comprising at least two dozen members of the Oak Pointe Church, including Pastor Jon Morales and his wife, are safe but unable to return home. <mark>The Tel Aviv airport, a target of the attacks, is closed</mark>. US President Biden has sent an aircraft carrier strike group to support Israel. Nine Americans have reportedly died in the conflict.</p>
+  <details class="src"><summary>Show the source</summary><p>Michigan Church Group Stuck in Israel
+Over the last week, Israel was attacked by the terrorist group Hamas. Tensions mount as Israel mounts a response.
+Israel has already locked down the West Bank and launched missiles at suspected terrorist sites.
+United States President Joe Biden has sent one aircraft carrier strike group and is possibly sending a second in a show of support of Israel.
+The attack also reaches people here in Michigan. Israel is a population destination for religious groups to visit.
+Now, a Michigan church group is stuck in Israel.
+Audacity reports there are at least two dozen members of a Novi based church in Israel. The country is locked down, and the Tel Aviv airport was a target of Mamas attacks.
+Pastor Jon Morales, his wife Anna, and an additional 25 members of the Oak Pointe Church are in the country.
+Anna told WWJ, “We were being told by people on the street and our tour guide to get inside the hotel. We could hear the booming, the bombs, as we were going in.”
+Pastor Jon recounted rushing into the hotel basement as alarms sounded.
+Jerusalem is north of where the attacks took place and so far the group is safe. They have not been able to make arrangements to get home.
+“They’re accustomed to a degree of conflict and things happening, but this is just a different scale altogether. They’re just shocked, family members are being called to active duty,” Jon Morales said.
+Several church groups around the country were in the country when the attacks happened. Detroit Lions Linebacker Alex Anzalone’s parents were part of a Florida based group and are also stuck in Israel.
+So far at least nine Americans have died in the conflict and an unknown number have been kidnapped.
+Reports indicate that Israel has regained control along the West Bank and has been launching retaliatory strikes.</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Replace</span> “The Tel Aviv airport, a target of the attacks, is closed”</div><div class="fld"><span class="k">Question</span><span>What happened to the Tel Aviv airport during the Hamas attacks?</span></div><div class="fld"><span class="k">Source sentence</span><span>The country is locked down, and the Tel Aviv airport was a target of Mamas attacks.</span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff">The <ins>country is locked down, and the</ins> Tel Aviv <del>airport,</del> <ins>airport was</ins> a target of <del>the attacks, is closed.</del> <ins>Hamas attacks.</ins></p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff">The Tel Aviv <del>airport,</del> <ins>airport was</ins> a target of the <del>attacks, is closed.</del> <ins>attacks.</ins></p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>A small point: only “is closed” is unsupported. “The country is locked down” is in the source, but it is not about the airport, so “The Tel Aviv airport was a target of the attacks” is enough.</p></div>
+</section>
+</div>
+  <div id="after" hidden>
+    <section class="box"><h2>Before you start</h2><p>The guidelines are linked from the top of the tool, as before. The task and the tool are the same as in the last batch.</p></section>
+    <footer><a class="btn" id="go" href="annotate.html">Continue to the ten new items</a></footer>
+  </div>
+</main>
+<script>var ENDPOINT = "https://script.google.com/macros/s/AKfycbwW1q-aBotpPdp28ihaqczpgxUK_xDIMX9TADWKoZivepqBMMGwh9Ww7RI81xf1X9d9KA/exec"; var VERSION = "prod-b19-feedback-v1"; var SALT = "prod-feedback:";</script>
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  var PRO = {pid: q.get("PROLIFIC_PID") || "", study: q.get("STUDY_ID") || "",
+             session: q.get("SESSION_ID") || ""};
+  var who = null, visibleMs = 0, since = document.hidden ? 0 : Date.now(), deepest = 0;
+  var opened = Date.now(), posted = false;
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { if (since) visibleMs += Date.now() - since; since = 0; }
+    else since = Date.now();
+  });
+  addEventListener("scroll", function () {
+    var h = document.documentElement.scrollHeight - innerHeight;
+    if (h > 0) deepest = Math.max(deepest, Math.round(100 * scrollY / h));
+  }, {passive: true});
+  function hex(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+      return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+  function show(label, review) {
+    who = label;
+    document.querySelectorAll(".who").forEach(function (el) {
+      el.hidden = el.getAttribute("data-who") !== label; });
+    document.getElementById("nopid").hidden = true;
+    document.getElementById("after").hidden = false;
+    if (review) document.getElementById("review").hidden = false;
+  }
+  var view = q.get("view");
+  if (view && document.querySelector('.who[data-who="' + view + '"]')) show(view, true);
+  else if (PRO.pid && window.crypto && crypto.subtle) {
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(SALT + PRO.pid)).then(function (d) {
+      var h = hex(d), el = document.querySelector('.who[data-h="' + h + '"]');
+      if (el) show(el.getAttribute("data-who"), false);
+    });
+  }
+  function withIds(url) {
+    var u = new URL(url, location.href);
+    if (PRO.pid) u.searchParams.set("PROLIFIC_PID", PRO.pid);
+    if (PRO.study) u.searchParams.set("STUDY_ID", PRO.study);
+    if (PRO.session) u.searchParams.set("SESSION_ID", PRO.session);
+    return u.toString();
+  }
+  var go = document.getElementById("go");
+  go.href = withIds("annotate.html");
+  function report(partial) {
+    if (posted || !PRO.pid || !ENDPOINT) return;
+    if (!partial) posted = true;
+    if (since) { visibleMs += Date.now() - since; since = document.hidden ? 0 : Date.now(); }
+    var body = JSON.stringify({tool: VERSION, stage: "prod_feedback", partial: !!partial,
+      prolific: PRO, prolific_pid: PRO.pid, study_id: PRO.study, session_id: PRO.session,
+      who: who, read_s: Math.round(visibleMs / 1000),
+      wall_s: Math.round((Date.now() - opened) / 1000), scrolled_pct: deepest,
+      submitted_at: new Date().toISOString()});
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT,
+          new Blob([body], {type: "text/plain;charset=utf-8"}))) return;
+      fetch(ENDPOINT, {method: "POST", keepalive: true, mode: "no-cors",
+        headers: {"Content-Type": "text/plain;charset=utf-8"}, body: body});
+    } catch (e) {}
+  }
+  go.addEventListener("click", function () { report(false); });
+  addEventListener("pagehide", function () { report(true); });
+  var themeBtn = document.getElementById("theme");
+  function paint() {
+    themeBtn.textContent = document.documentElement.getAttribute("data-theme") === "dark"
+      ? "\u2600 Light" : "\u263E Dark";
+  }
+  themeBtn.addEventListener("click", function () {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (dark) document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", "dark");
+    try { localStorage.setItem("gl-theme", dark ? "light" : "dark"); } catch (e) {}
+    paint();
+  });
+  paint();
+})();
+</script>
+</body>
+</html>
