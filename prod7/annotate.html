@@ -835,9 +835,9 @@ window.TOOL_HOOKS = {
   function field(i, f, value, label, hint, err, kind) {
     var id = "f_" + f + i;
     var ctl = kind === "input"
-      ? '<input type="text" id="' + id + '" data-f="' + f + '" data-i="' + i + '" value="'
+      ? '<input type="text" spellcheck="true" id="' + id + '" data-f="' + f + '" data-i="' + i + '" value="'
         + esc(value) + '" autocomplete="off">'
-      : '<textarea id="' + id + '" class="sm" rows="1" data-f="' + f + '" data-i="' + i + '">'
+      : '<textarea spellcheck="true" id="' + id + '" class="sm" rows="1" data-f="' + f + '" data-i="' + i + '">'
         + esc(value) + "</textarea>";
     return '<label class="fl" for="' + id + '">' + label
       + (hint ? ' <span class="opt">' + hint + "</span>" : "") + "</label>" + ctl
@@ -1017,7 +1017,7 @@ window.TOOL_HOOKS = {
       + '<div class="pane" style="margin-top:4px">'
       + '<label class="lab" for="rev">Revision <span class="opt">&mdash; written once for the '
       + "whole summary, with every span correction applied</span></label>"
-      + '<textarea id="rev" class="rev">' + esc(cur.rev) + "</textarea>"
+      + '<textarea spellcheck="true" id="rev" class="rev">' + esc(cur.rev) + "</textarea>"
       + '<div class="fielderr" id="rev_err">Required: write the revised summary.</div>'
       + '<div class="autonote"><span id="revstate"></span>'
       + '<button type="button" class="choice small" id="rebuild">Rebuild from my answers'
@@ -1029,7 +1029,7 @@ window.TOOL_HOOKS = {
       + '<span class="opt">&mdash; fix the grammar errors your edits introduced, without '
       + "adding or changing any content</span></label>"
       + '<div class="hlwrap"><div class="hl" id="gramhl" aria-hidden="true"></div>'
-      + '<textarea id="gram" class="rev">' + esc(cur.gram) + "</textarea></div>"
+      + '<textarea spellcheck="true" id="gram" class="rev">' + esc(cur.gram) + "</textarea></div>"
       + '<div class="autonote"><span id="gramstate"></span>'
       + '<button type="button" class="choice small" id="copyrev">Copy the revision above down'
       + "</button></div>"
