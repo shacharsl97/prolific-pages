@@ -1,0 +1,1747 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minimal factual revision &mdash; batch 21</title>
+<script>try{if(localStorage.getItem("gl-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --paper:#fbfaf8; --raised:#ffffff; --ink:#1c1b19; --muted:#6a6660; --rule:#e2ded7;
+  --accent:#1f4e79; --acc-bg:#eaf2fa;
+  --mark:#fde8c8; --mark-line:#d9a441;
+  --ok:#2f6b45; --ok-bg:#eaf4ee;
+  --dis:#9c2b2b; --dis-bg:#fdf1f0;
+  --rej-bg:#f1f3f2;
+  --on-accent:#ffffff;
+  --note:#fdf3dd; --note-line:#d9a441;
+  --display:'Newsreader',Georgia,serif;
+  --body:'IBM Plex Sans',system-ui,sans-serif;
+  color-scheme:light;
+}
+:root[data-theme="dark"] {
+  --paper:#15171a; --raised:#1c1f23; --ink:#e8e6e2; --muted:#9a968f; --rule:#2e3237;
+  --accent:#7fb2e0; --acc-bg:#18222c;
+  --mark:#4a3a1c; --mark-line:#c89a3f;
+  --ok:#7fc79b; --ok-bg:#18261e;
+  --dis:#e98f8a; --dis-bg:#2a1c1c;
+  --rej-bg:#2b323a;
+  --on-accent:#10243a;
+  --note:#33291a; --note-line:#c89a3f;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;
+  line-height:1.6;margin:0;padding:0 0 90px}
+.bar{position:sticky;top:0;z-index:20;background:var(--raised);
+  border-bottom:1px solid var(--rule);padding:10px max(16px,env(safe-area-inset-left,0px))}
+.barin{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:12px;
+  flex-wrap:wrap;font-size:13px}
+.prog{flex:1;min-width:80px;height:5px;background:var(--rule);border-radius:3px;
+  overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
+.count{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.count b{color:var(--ink)}
+.barbtn{font:inherit;font-size:12.5px;border:1px solid var(--rule);background:transparent;
+  color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;white-space:nowrap}
+.barbtn:hover{border-color:var(--accent);color:var(--accent)}
+.barbtn[aria-expanded="true"]{background:var(--acc-bg);border-color:var(--accent)}
+.wrap{max-width:1400px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left,0px))}
+h1{font-family:var(--display);font-size:27px;font-weight:600;margin:0 0 6px}
+h2{font-family:var(--display);font-size:20px;font-weight:600;margin:0 0 10px}
+.lab{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--muted);font-weight:600;margin:0 0 7px}
+.lab .opt{text-transform:none;letter-spacing:0;font-weight:400}
+.sub{color:var(--muted);margin:0 0 16px;max-width:75ch}
+
+/* Source left, target right. One source, never two. */
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;
+  align-items:start}
+.pane{background:var(--raised);border:1px solid var(--rule);border-radius:10px;
+  padding:18px 20px}
+.pane.src{position:sticky;top:64px;max-height:calc(100vh - 92px);overflow:auto}
+.doc{white-space:pre-wrap;font-size:15.5px;line-height:1.72}
+mark.sp{background:var(--mark);border-bottom:2px solid var(--mark-line);padding:1px 0;
+  cursor:pointer;border-radius:2px;color:var(--ink)}
+/* The browser's own stylesheet puts color:black on <mark>, which it does not
+   adapt for a dark page. Every highlight -- the amber one most of all -- was
+   black text on a dark ground until this line. */
+mark.sp.done{background:var(--ok-bg);border-bottom-color:var(--ok)}
+mark.sp.off{background:var(--rej-bg);border-bottom-color:var(--muted)}
+mark.sp sup{font-size:10px;font-weight:700;color:var(--muted);margin-left:1px;line-height:0}
+
+.span{border:1px solid var(--rule);border-left:3px solid var(--mark-line);
+  border-radius:0 6px 6px 0;background:var(--paper);padding:14px 16px;margin:0 0 14px}
+.span.done{border-left-color:var(--ok)}
+.span.off{border-left-color:var(--muted)}
+.span.flash{outline:2px solid var(--accent);outline-offset:1px}
+.spanhead{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:0 0 10px}
+.spantext{font-weight:600;margin:0;flex:1 1 240px;min-width:0}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.choice{font:inherit;font-size:13px;border:1px solid var(--rule);background:transparent;
+  color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer}
+.choice:hover{border-color:var(--accent)}
+.choice[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);
+  color:var(--on-accent);font-weight:600}
+.choice.small{font-size:12px;padding:3px 10px}
+.resetrow{display:flex;justify-content:flex-end;margin:0 0 8px}
+label.fl{display:block;font-size:12.5px;font-weight:600;margin:12px 0 4px}
+label.fl .opt{font-weight:400;color:var(--muted)}
+input[type=text],textarea{font:inherit;font-size:15px;width:100%;color:var(--ink);
+  background:var(--raised);border:1px solid var(--rule);border-radius:6px;padding:8px 11px}
+textarea{resize:vertical;line-height:1.6;overflow:hidden;display:block}
+textarea.sm{min-height:40px}
+textarea.rev{min-height:110px;line-height:1.7}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.needs{border-color:var(--dis)!important;background:var(--dis-bg)!important}
+.fielderr{display:none;font-size:12.5px;color:var(--dis);margin-top:4px}
+.fielderr.on{display:block}
+.soft{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+.err{color:var(--dis);background:var(--dis-bg);border:1px solid var(--dis);
+  border-radius:6px;font-size:13.5px;font-weight:600;padding:8px 12px;margin:0;
+  flex-basis:100%}
+.err:empty{display:none}
+.notice{background:var(--note);border-left:3px solid var(--note-line);
+  border-radius:0 4px 4px 0;padding:9px 12px;margin:0 0 12px;font-size:13.5px}
+.warnbox{background:var(--note);border:1px solid var(--note-line);border-radius:8px;
+  padding:12px 14px;font-size:13.5px;margin:0 0 16px}
+.hint{color:var(--muted);font-size:12.5px;margin:0 0 10px}
+.sidepanel{margin:10px 0 0;padding:11px 13px;background:var(--mark);
+  border-left:3px solid var(--mark-line);border-radius:0 4px 4px 0}
+.sidepanel p{margin:0 0 9px;font-size:13px}
+.sidepanel label.fl{margin-top:0}
+.word{font:inherit;font-size:14px;border:1px solid var(--mark-line);background:var(--raised);
+  color:var(--ink);border-radius:4px;padding:3px 9px;margin:0 5px 5px 0;cursor:pointer}
+.word:hover{background:var(--mark-line)}
+.autonote{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 0;
+  font-size:12.5px;color:var(--muted)}
+.autonote .stale{color:var(--dis);font-weight:600}
+.rev.handedit{border-color:var(--dis);background:var(--dis-bg)}
+.autonote .revwarn{color:var(--dis);font-weight:600}
+.revsecond{margin-top:18px}
+.gramdiffwrap{margin-top:12px}
+.edits{background:var(--raised);border:1px solid var(--rule);border-radius:6px;
+  padding:10px 12px;margin:0 0 14px;font-size:15px;line-height:1.7}
+.editline{margin:0}
+.hlwrap{position:relative;background:var(--raised);border-radius:6px}
+.hlwrap textarea{position:relative;z-index:1;background:transparent}
+.hl{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  border:1px solid transparent;padding:8px 11px;font:inherit;font-size:15px;line-height:1.7;
+  white-space:pre-wrap;overflow-wrap:break-word;word-wrap:break-word;color:transparent}
+.hl mark{background:none;color:transparent;padding:0;box-shadow:inset 0 -2px 0 var(--accent)}
+.editline+.editline{margin-top:8px;padding-top:8px;border-top:1px dashed var(--rule)}
+label.gramok{display:flex;gap:9px;align-items:flex-start;margin:12px 0 0;font-size:14px;
+  font-weight:600;cursor:pointer}
+label.gramok input{margin-top:3px;width:17px;height:17px;flex:none}
+label.gramok.needs{border-radius:6px;padding:6px 8px}
+.warnlist{margin:0 0 14px;padding:0;list-style:none}
+.warnlist li{margin:0 0 12px}
+.warnlist .spot{display:block;font-size:14.5px;line-height:1.6;margin:4px 0 0;
+  padding:6px 10px;background:var(--raised);border:1px solid var(--rule);border-radius:6px}
+.savefail{border:1px solid var(--dis);background:var(--dis-bg);border-radius:10px;padding:12px 16px;
+  margin-top:12px;text-align:left}
+.savefail p{margin:6px 0}
+.cta{display:inline-block;background:var(--accent);color:var(--on-accent);text-decoration:none;
+  border:0;font:inherit;font-weight:600;padding:12px 26px;border-radius:6px;cursor:pointer;
+  font-size:16px}
+.ghost{font:inherit;background:transparent;color:var(--accent);border:1px solid var(--rule);
+  padding:11px 18px;border-radius:6px;cursor:pointer;font-size:15px}
+.ghost:hover{border-color:var(--accent)}
+.foot{display:flex;gap:12px;align-items:center;margin:22px 0 0;flex-wrap:wrap}
+.diff{background:var(--raised);border:1px solid var(--rule);border-radius:8px;
+  padding:14px 16px;margin:0 0 14px;font-size:15px;line-height:1.7}
+del{background:var(--dis-bg);color:var(--dis);text-decoration:line-through;padding:1px 2px}
+ins{background:var(--ok-bg);color:var(--ok);text-decoration:none;padding:1px 2px}
+.modalbg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;
+  align-items:center;justify-content:center;padding:20px;z-index:40}
+.modal{background:var(--paper);border-radius:12px;max-width:720px;width:100%;
+  max-height:88vh;overflow:auto;padding:24px 26px}
+.llm{border:1px solid var(--dis);background:var(--dis-bg);border-radius:6px;
+  padding:12px 15px;margin:18px 0 0;font-size:14px}
+.saved{font-size:12px;color:var(--muted)}
+
+/* The revision procedure is meant to be read against the item, so on a laptop or wider the
+   page moves over to make room rather than the panel covering the fields being filled in.
+   The full guidelines are too long for that and get the whole window. */
+.procpanel{position:fixed;top:56px;right:max(16px,env(safe-area-inset-right,0px));z-index:30;
+  width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 76px);overflow:auto;
+  background:var(--raised);border:1px solid var(--rule);border-radius:10px;
+  padding:16px 20px;box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:14px}
+.procpanel ol{margin:8px 0 0;padding-left:20px}
+.procpanel li{margin-bottom:7px}
+.panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panelhead h2{margin:0;font-size:18px}
+@media (min-width:1100px){
+  body.procopen .wrap{max-width:none;margin:0 484px 0 0}
+  body.procopen .panes{gap:16px}
+}
+.glmodal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);padding:2vh 2vw;
+  display:flex;flex-direction:column}
+.glmodal .panelhead{background:var(--raised);padding:10px 16px;border-radius:10px 10px 0 0;
+  border:1px solid var(--rule);border-bottom:0}
+.glmodal iframe{flex:1;width:100%;border:1px solid var(--rule);border-radius:0 0 10px 10px;
+  background:var(--paper)}
+
+/* the worked solution, practice round only */
+#teach{margin-top:24px;border-radius:10px;border:1px solid var(--ok);background:var(--raised);
+  padding:20px 22px}
+#teach h3{font-family:var(--display);font-size:20px;font-weight:600;margin:18px 0 4px}
+#teach .note{font-size:14px;color:var(--muted);margin:0 0 14px;max-width:85ch}
+.cap{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);
+  font-weight:600;margin:0 0 6px}
+.rung{display:flex;gap:11px;align-items:flex-start;padding:9px 12px;border-radius:6px;
+  background:var(--rej-bg);border-left:3px solid var(--muted);margin-bottom:7px;font-size:14px}
+.rung.settled{border-left-color:var(--ok);background:var(--ok-bg)}
+.rung.rejected{border-left-color:var(--dis);background:var(--dis-bg)}
+.rung.surpassed{border-left-color:var(--accent);background:var(--acc-bg)}
+.rung.available{border-left-color:var(--note-line);background:var(--note)}
+.rung .qn{font-size:10px;font-weight:700;color:var(--on-accent);background:var(--muted);
+  border-radius:9px;padding:2px 8px;white-space:nowrap;margin-top:2px}
+.rung.settled .qn{background:var(--ok)}
+.rung.rejected .qn{background:var(--dis)}
+.rung.surpassed .qn{background:var(--accent)}
+.rung.available .qn{background:var(--note-line);color:#1c1b19}
+.rung .src{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.ans{background:var(--ok-bg);border:1px solid var(--ok);border-radius:8px;padding:12px 14px;
+  margin:4px 0 14px;font-size:14.5px}
+.k{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:600;margin:8px 0 2px}
+.k:first-child{margin-top:0}
+.worked{border-top:1px solid var(--rule);margin-top:10px;padding-top:8px}
+.trap{display:flex;gap:10px;padding:9px 12px;border-radius:6px;background:var(--dis-bg);
+  border-left:3px solid var(--dis);margin-bottom:7px;font-size:14px}
+.trap.partial{background:var(--note);border-left-color:var(--note-line)}
+.trap .x{color:var(--dis);font-weight:700}
+.trap .tw{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.yours{background:var(--paper);border:1px dashed var(--rule);border-radius:8px;
+  padding:12px 14px;margin:0 0 16px;font-size:14px}
+.intro{background:var(--raised);border:1px solid var(--rule);border-radius:10px;
+  padding:22px 24px;max-width:860px}
+.intro p{margin:0 0 10px}
+.intro .llm{margin:14px 0 16px}
+
+@media (max-width:560px){
+  .bar{padding:7px max(12px,env(safe-area-inset-left,0px))}
+  .barin{gap:7px;font-size:12px}
+  .barbtn{padding:4px 9px;font-size:11.5px}
+  .prog{order:9;flex-basis:100%}
+  .wrap{padding:16px max(14px,env(safe-area-inset-left,0px))}
+  h1{font-size:23px}
+}
+@media (max-width:900px){
+  .panes{grid-template-columns:minmax(0,1fr)}
+  .pane.src{position:static;max-height:420px}
+}
+</style>
+</head>
+<body>
+<div class="bar"><div class="barin">
+  <span class="count" id="count"></span>
+  <span class="prog"><i id="fill"></i></span>
+  <button type="button" class="barbtn" id="procbtn" aria-expanded="false">Revision procedure</button>
+  <button type="button" class="barbtn" id="glbtn" aria-expanded="false">Full guidelines</button>
+  <button type="button" class="barbtn" id="theme"></button>
+</div></div>
+<aside class="procpanel" id="procpanel" hidden aria-label="The revision procedure">
+  <div class="panelhead"><h2>The revision procedure</h2>
+    <button type="button" class="barbtn" id="procclose">Close &times;</button></div>
+  
+<ol>
+  <li><b>Check the mark.</b> If the marked statement is faithful, choose <b>Not a
+    hallucination</b> and say what supports it. If the mark covers more or fewer words than
+    the true hallucinated statement, use <b>Adjust span</b> so that the span is minimal. If it
+    holds several hallucinated details, use <b>Split span</b>.</li>
+  <li>Convert the span into a <b>complete statement H</b>.</li>
+  <li>Find <b>Q1</b>, a question answerable from both H and the source: the hallucination
+    answers it falsely, the source answers it faithfully. The answer to it should be exactly
+    H.</li>
+  <li>Narrow it: keep finding more and more specific questions, until you reach <b>Qmax</b>,
+    the <b>most specific question answerable by both</b>.</li>
+  <li>The question must be one the <b>source</b> can actually answer. Do not keep a
+    presupposition the source does not support, or add a specific value just to match the
+    original text's specificity.</li>
+  <li>Answer Qmax from the source as a complete sentence: that is <b>R</b>. Replace the marked
+    span with only the part of R that fits the span's slot, leaving the rest of the sentence
+    intact. Where the source supports more than one answer, take the one <b>closest in
+    specificity</b> to what the marked statement claimed, neither vaguer nor more detailed.
+    Where the source provides wording that fits the slot, use the source's wording
+    <b>verbatim</b> rather than paraphrasing.</li>
+  <li>If no meaningful question exists, <b>delete</b> the span completely. Rule of thumb: if
+    the answer you found could be dropped from the revision without any loss of information,
+    it is vacuous, so delete instead of inserting it.</li>
+  <li>After replacing or deleting, make the necessary <b>grammar or lexical adjustment</b>, in
+    places where your own edits broke the text, <b>without adding any new information</b>.
+    That goes in the grammar box, after the revision.</li>
+  <li>Validate: is the replacement the same <b>type</b> and same <b>specificity level</b> as H?
+    Did the author really intend to answer the chosen question?</li>
+  <li>Before you submit, check the revision against the marked statement again: did you lose
+    any <b>salvageable faithful information</b>? If possible, keep all faithful information
+    the marked statement entailed, by looking for a question whose answer preserves it, if one
+    exists.</li>
+</ol>
+
+</aside>
+<div class="glmodal" id="glmodal" hidden role="dialog" aria-modal="true" aria-label="The full guidelines">
+  <div class="panelhead"><h2>The full guidelines</h2>
+    <button type="button" class="barbtn" id="glclose">Close &times;</button></div>
+  <iframe id="glframe" title="The full guidelines"></iframe>
+</div>
+<div class="wrap">
+  <h1 id="task-h1">Revise the marked statements</h1>
+  <p class="sub" id="task-intro">The source is on the left and never changes. On the right is
+    a summary of it with the unfaithful statements already marked. Work through each one as
+    the guidelines describe; the fields follow what you choose. The revision procedure and
+    the full guidelines are at the top of the page whenever you want them.</p>
+  <div class="warnbox" id="nopid" hidden>This page was opened without a Prolific ID, and your submission depends on it. If you came from Prolific, go back and use the study link there rather than a copied address.</div>
+  <div id="app"></div>
+  <div id="below"></div>
+  <div class="llm" id="llm-note"><b>About this batch.</b> Besides news summaries like the ones you have revised before, some targets here are longer, multi-sentence summaries written by AI systems, and one source is an encyclopedia article. The task and the guidelines are the same: revise only the marked parts, and check their boundaries as usual. Please do not use any LLMs. We need your own work.</div>
+</div>
+<script>
+var CFG = {"storeKey": "prod-b21-v1", "version": "prod-b21-v1", "endpoint": "https://script.google.com/macros/s/AKfycbwW1q-aBotpPdp28ihaqczpgxUK_xDIMX9TADWKoZivepqBMMGwh9Ww7RI81xf1X9d9KA/exec", "nextPage": "debrief.html", "guidelines": "guidelines.html", "noun": "item", "doneCount": "<b>all your items<\/b> done"};
+var ITEMS = [];
+var EXTRA_ITEMS = [{"h": 1791847588, "items": [{"id": "b21-01", "source": "UnitedHealthcare Fined $500K for Mental Health Rule Breach\nThe UnitedHealthcare Insurance Company owes a half-million dollars in fines for allegedly concealing how it pays out mental health and drug addiction treatment benefits, the Office of the Insurance Commissioner reports.\nUnder state and federal laws, the Office of the Insurance Commissioner (OIC) reports, that coverage and access to mental health and drug addiction treatment must be comparable--and no more stringent than--medical and surgical services.\nFederal law also requires insurers to perform comparative analyses showing their plans comply with mental health parity requirements and prove such to regulators upon request, according to the OIC.\nBetween 2019 and 2021, UnitedHealthcare was reportedly sent four separate requests from the OIC inquiring about this issue, OIC officials say. Based on the Connecticut-based company's responses, Insurance Commissioner Mike Kreidler's office determined the insurer likely flouted those state and federal rules, the OIC reports.\nAccording to the OIC, UnitedHealthcare allegedly failed to address apparent disparities between the reimbursement rates for its mental health and drug addiction services versus its medical and surgical providers, among other offenses.\nPer the deal between the OIC and UnitedHealthcare, the insurer must report its approval rates, out-of-network provider usage, and office visit reimbursement rates for inpatient care to the OIC every six months for the next two years, according to the OIC. It must also resolve any disparities between its behavioral health and medical services of 10% or more via a comprehensive plan, OIC officials say.\nUnitedHealthcare has also agreed to show its adequacy standards for behavioral health services are comparable to those it applies to medical services, the OIC reports.\nHalf of UnitedHealthcare's $500,000 fine is waivable pending the insurer's compliance with the order, according to the OIC.", "summary": "UnitedHealthcare must pay a $500,000 fine for allegedly hiding how it pays mental health and addiction treatment benefits, Washington's Office of the Insurance Commissioner says. State and federal laws require such coverage be comparable to medical and surgical services. After four OIC requests between 2019 and 2021, regulators found likely violations, including reimbursement disparities. The insurer must report key rates every six months for two years; half the fine is waivable.", "spans": ["Washington's"]}, {"id": "b21-02", "source": "Epic Victory: How Cooper Smith a Texas Teenager Clinched $1M and Won Over 60k New Fans\nROUND ROCK, Texas — Local teen, Cooper Smith, alongside his gaming partner, emerged triumphant at the 2023 Fortnite Champion Series Global Championship held in Denmark, bagging a whopping $1 million grand prize. The three-day esports extravaganza, which ran from Oct. 13-15, showcased some of the world's best \"Fortnite\" players, battling it out in intense duos matchups.\nThe competition wasn't for the casual gamer; it's a prestigious event that requires players to earn their spot. Cooper explained, \"Only those who placed in the top three in one of the three major tournaments this year could qualify for this Denmark championship.\" A feat Cooper had already achieved earlier in the year by securing second place in a major, earning him a hefty $95,000.\nThis global showdown attracted top-tier players from regions worldwide, including Europe, Middle East, Asia, and Oceana. And in this grand coliseum of virtual warfare, Cooper's skills not only earned him the monumental prize money but also a massive surge in online followers. Post-victory, his streaming platforms witnessed a spike of around 60,000 followers.\nWith his eyes set on a full-time esports career, Cooper decided to pivot from traditional public school to online classes, ensuring he dedicates his full attention to his newfound professional gaming and streaming ventures. \"Balancing rigorous gaming training with regular school and sports simply wasn't feasible,\" Cooper elaborated.\nSupport has been a crucial element in Cooper's journey, with his parents playing a pivotal role. Reflecting on his father's influence, Cooper mentioned, \"My dad introduced me to the gaming world. He even accompanied me to Denmark for the championship. Witnessing the win was a surreal experience for both of us.\"\nFor this Round Rock champion, the journey has only just begun. Cooper's ambitions are crystal clear: continue his reign in the gaming world, rake in victories, and do what he loves most for as long as he can.", "summary": "18-year-old Cooper Smith, a high school student from Round Rock, Texas, won the $1 million grand prize at the 2023 Fortnite Champion Series Global Championship held in Denmark. In addition to the money, he also gained over 60,000 new fans for his online gaming and streaming platforms. To focus on his gaming and streaming career, he switched to online classes. His parents played an important role in supporting him throughout his journey.", "spans": ["18-year-old Cooper Smith, a high school student"]}, {"id": "b21-03", "source": "Washington (CNN)In a broad bipartisan vote, the Senate on Tuesday gave final approval to a Medicare reform bill that includes a permanent solution to the \"doc fix,\" a method the government has used to ensure payments to Medicare providers will keep up with inflation. The bill, which passed 92 to 8, also includes a two-year extension of a popular children's health insurance program. The issue of payments to Medicare providers has been a thorny issue for years.  Senate Finance Committee Chairman Orrin Hatch of Utah called passage of the bill a \"major, major accomplishment.\" \"Tonight, the Senate is voting to retire the outdated, inefficiency-rewarding, common sense-defying Medicare reimbursement system,\" said Sen. Ron Wyden of Oregon, the top Democrat on the Finance Committee just before the final vote. The House approved the same bill overwhelmingly more than two weeks ago and President Barack Obama is expected to sign it.  Senate passage came just hours before cuts to physicians would have taken place since the last temporary \"doc fix\" had already expired. Some conservative senators, including Republican presidential candidate Ted Cruz of Texas, balked at the more than $200 billion price of the bill and pushed an amendment to have the costs offset. The bill, \"institutionalizes and expands Obamacare policies that harm patients and their doctors while adding roughly half a trillion dollars to our long-term debt within two decades,\" Cruz said in a statement.  \"Any deal should be fully paid for and include significant and structural reforms to Medicare.\" But that amendment was defeated, as were several others from each party that came up for votes. Earlier, House Speaker John Boehner of Ohio warned the Senate not to change the bill. \"Unless the Senate passes the House-passed 'doc fix,' significant cuts to physicians' payments will begin tomorrow,\" Boehner said.  \"We urge the Senate to approve the House-passed bill without delay.\" Cruz voted against the bill, as did Sen. Marco Rubio of Florida, another Republican running for president. GOP presidential contender Sen. Rand Paul of Kentucky voted for the bill.", "summary": "The Senate gave final approval 92-8 to a bipartisan Medicare reform bill that permanently fixes the \"doc fix,\" a formula keeping Medicare provider payments in line with inflation, and extends the popular children's health insurance program for two years. The bill costs over $200 billion. Passage came hours before cuts to physician payments would have taken effect. The House approved it, and President Obama is expected to sign it. Conservatives, including Sens. Ted Cruz and Marco Rubio, opposed it over costs; their offset amendments failed.", "spans": ["and Marco Rubio"]}, {"id": "b21-04", "source": "A naturalized U.S. citizen pleaded not guilty in Ohio Friday to federal charges of providing material support to terrorists and lying to the FBI. Abdirahman Sheik Mohamud, 23, of Columbus, allegedly traveled to Syria for training and wanted to return home to kill Americans -- particularly U.S. soldiers, execution style, the U.S. Department of Justice said Thursday. Mohamud was remanded into custody on Friday. \"I am confident in the system working fairly and (in) our client getting a vigorous and aggressive defense,\" said his lawyer, Sam Shamansky. Mohamud told someone that he wanted to target U.S. armed forces, police officers or other people in uniform, the indictment alleges, adding that \"Mohamud's plan was to attack a military facility, and his backup plan was to attack a prison.\" \"Mohamud talked about doing something big in the United States. He wanted to go to a military base in Texas and kill three or four American soldiers execution style,\" it says. Mohamud allegedly said he was happy that his brother, Aden, died fighting for al-Nusra Front, al Qaeda's largest affiliate in Syria. Mohamud told someone he planned to join Aden in death soon, the indictment says. He became a U.S. citizen in February 2014 and submitted a U.S. passport application days later, according to the indictment. Mohamud traveled to Syria in April 2014 \"for the purpose of training and fighting with terrorists,\" prosecutors said in a news release. To get there, Mohamud bought a one-way ticket to Greece with a layover in Istanbul, Turkey, the Department of Justice said. He skipped the connecting flight \"and instead completed pre-arranged plans to travel to Syria.\" Once there, he trained in shooting weapons, breaking into homes, using explosives and hand-to-hand combat, prosecutors said. Mohamud \"also stated that, after completing this training, he was instructed by a cleric in the organization to return to the United States and commit an act of terrorism.\" CNN's John Newsome contributed to this story.", "summary": "Abdirahman Sheik Mohamud, a naturalized US citizen, has been charged with providing material support to terrorists and lying to the FBI. He allegedly traveled to Syria for training and planned to return to the US to kill Americans, including soldiers and law enforcement officers. Mohamud also allegedly expressed happiness at his brother's death while fighting for al-Nusra Front and said he planned to join him in death soon. He faces up to 20 years in prison if convicted.", "spans": ["He faces up to 20 years in prison if convicted"]}, {"id": "b21-05", "source": "Gaza Crying for Help: Why Isn't Egypt Offering Refuge Amid Israeli Strikes?\nAs Israeli military aircraft strike Gaza, sabotaging constructions in response to the Hamas’ shock attack at the music fest last weekend, Egypt becomes concerned that Israeli bombardments will drive displacement.\nEgypt closed the Rafah Border Crossing, which is the main point of exit to the outside world for Gazans after the Israeli assault.\nFatalities Rise Above 1,500!\nAfter the Hamas attack, Israel’s leadership has recurrently advised civilians to abscond the region while they still can, before the Israel government unleashes the complete power of the military in the land.\nThe death toll after Israeli air strikes. The only practical exit is the Rafah Border Crossing into Egypt, but Egypt is keeping it inflexibly closed.\nIsrael Says It has Dropped 6000 Bombs on Gaza\nPresident el-Sisi urges Gazans to stay in their land\nIsrael forces ahead with a brutal siege that is swiftly intensifying into an awful humanitarian crisis. President Abdel Fattah el-Sisi said on Thursday in response to growing calls that the people of Gaza must “stay steadfast” and that they should “remain on their land”.\nIt is noted that this was President el-Sisi’s response not only to the Gazans but also to the American officials when they pleaded with Cairo to permit a secure course for civilians fleeing Gaza.\nWill the UN be able to evacuate 1,100,000 residents?\nIsrael cut down the electric supply and barred food, fuel, and water supplies from entering Gaza after proclaiming a \"complete siege\" of the commune, which had already been under a stringent Israeli restriction, supported by Egypt, for the last sixteen years. More than 263,900 people have been displaced in Gaza since the 2023 war began.\nIsrael has told the UN to move 1.1 million residents out of north Gaza within 24 hours, as 27 Americans died as a result of the war. Biden has claimed to have told he told Benjamin Netanyahu that with all the rage and frustration, it is vital that Israel acts according to the rules of war in its operations in Gaza.", "summary": "As Israeli airstrikes on Gaza intensify after Hamas’ attack, Egypt has kept the Rafah crossing closed, fearing a mass displacement of Gazans into Sinai. President Abdel Fattah el-Sisi urged Palestinians to remain on their land, despite U.S. appeals for a safe evacuation route. Israel says it has dropped 6,000 bombs, imposed a complete siege, and ordered 1.1 million people to leave northern Gaza. The escalating conflict has killed over 1,500 people and displaced more than 263,900.", "spans": ["into Sinai"]}, {"id": "b21-06", "source": "The Stagecoach 585 service and the 4x4 crashed near the Rowan Tree restaurant, north of Ardrossan, at about 14:15. The Scottish Ambulance Service has declared the scene a major incident. Two air ambulances attended, along with specialist trauma teams. The road was closed while emergency crews dealt with the crash. Police Scotland said: \"At around 1415 hours on Monday 21 March, police and emergency services responded to reports of a serious road traffic collision between a service bus and a 4x4 vehicle on the A78, north of Ardrossan, close to the Rowan Tree Restaurant. \"There have been 12 people injured as a result of this incident. One person has been pronounced dead at the scene of the incident. \"Two people have been taken to the Queen Elizabeth University Hospital by air and by road ambulance. Nine others have been treated at the scene or transferred to Crosshouse Hospital for observations.\" A spokesman for the ambulance service said: \"There are 11 casualties, several of whom are in a critical condition.\" A spokeswoman for Stagecoach confirmed that the 585 service from Ayr to Greenock had been \"involved in a serious incident...on the A78 near Ardrossan\". She said: \"Our first thoughts are with those affected by this incident. \"The safety of our passengers and staff is our highest priority and we are assisting the police fully with their investigation into the circumstances.\" A spokesman for the Scottish Fire and Rescue Service said: \"Our crews are at the scene of a serious road collision on the A78. \"We received a call from the ambulance service at 2.15pm today and firefighters reached the incident three minutes later. \"There were six appliances at the scene and firefighters worked alongside police and paramedics to assist those involved.\"", "summary": "One person has died and 11 others have been injured in a collision between a bus and a 4x4 vehicle on the A78 in Renfrewshire.", "spans": ["in Renfrewshire"]}, {"id": "b21-07", "source": "The move would also ease the \"growing burden\" on politicians in Cardiff Bay as more power is devolved, the group's Wales director Martin Warren said. Peers serving in the UK cabinet have set the precedent, he added. Parties in the assembly have questioned the idea on the grounds of democracy and accountability. The accountants' organisation said scrutiny of Welsh legislation was suffering due to \"significant workloads for politicians shifting from Westminster to Cardiff Bay\". If it proved difficult to increase the number of AMs from the present 60, a bigger role could be given to the 40 MPs from Wales as their role in Parliament diminished, Mr Warren said. He suggested letting the first minister appoint MPs to the Welsh cabinet, or inviting MPs to serve on assembly committees, in both cases reducing the demands on the time of politicians in Cardiff Bay. Another idea put forward was the creation of a non-political body of professionals who could advise on and scrutinise policy. \"Wales is a small country with limited resources and making best use of those resources within a democratic framework to achieve for Wales must surely be an objective that crosses all political borders,\" said Mr Warren. Dr Rebecca Rumbul, politics lecturer at the Centre for Lifelong Learning at Cardiff University, said involving MPs in assembly business might be \"confusing\" to voters. Liberal Democrat AM Peter Black was also doubtful, claiming MPs \"won't be able to do either job properly\". Welsh Conservative leader Andrew RT Davies said: \"After 17 years of the same old, tired ideas in a Labour-run Wales, our country needs a change. \"May's election is the chance to choose the Welsh Conservatives and secure new ministers, fresh ideas and a brighter future.\" For Plaid Cymru, former presiding officer Lord Elis-Thomas said it was \"a completely anti-democratic idea\". \"The notion that people could come down to Cardiff, turn up and be ministers without having been elected takes us back to a pre-democratic period, and certainly before the assembly was in existence,\" he told BBC Radio Cymru. \"If anyone is suggesting something like this, we'd need to have a referendum immediately.\" A Welsh government spokesman said: \"Ministers are selected from the membership of the democratically elected National Assembly and we see no need to change this.\"", "summary": "MPs should be allowed to serve as ministers in the Welsh assembly, the Institute of Chartered Accountants in Wales has said.", "spans": ["the Institute of Chartered Accountants in Wales has"]}, {"id": "b21-08", "source": "1556 Shaanxi earthquake The epicenter was in the Wei River Valley in Shaanxi Province, near Huaxian (now Huazhou District of Weinan), Weinan and Huayin. The rupture occurred during the reign of the Jiajing Emperor of the Ming dynasty. Therefore, in the Chinese historical record, this earthquake is often referred to as the Jiajing Great earthquake. The Portuguese Dominican friar Gaspar da Cruz, who visited Guangzhou later in 1556, heard about the earthquake, and later reported about it in the last chapter of his book \"A Treatise of China\" (1569).", "summary": "The 1556 Shaanxi earthquake (formerly romanized \"Shensi\"), known in Chinese colloquially by its regnal year as the Jiajing Great earthquake, occurred in the early morning of 23 January 1556 in Huaxian, Shaanxi during the Ming dynasty.", "spans": ["(formerly romanized \"Shensi\")", "the early morning of 23 January"]}, {"id": "b21-09", "source": "The next season, Tennessee wasn't expected to be as strong, but lost just four games during the regular season and eventually returned to the Final Four, where the Lady Vols earned a rematch with UConn. Marciniak led the team to an 88-83 overtime victory, then avenged an earlier loss to Georgia to claim Tennessee's fourth national championship.", "summary": "She led the Tennessee Lady Vols to their 4th National Championship and was named MVP in the 1996 Final Four held in Charlotte, North Carolina.", "spans": ["and was named MVP in the 1996 Final Four held in Charlotte, North Carolina"]}, {"id": "b21-10", "source": "Prince William's \"Outrage\" Against Prince Harry over Netflix's Exploitation of the Royals\nPrince Harry's Media Deals: A Thorn in the Royal Family's Side\nPrince William, the Duke of Cambridge, is reportedly incensed over his brother Prince Harry's ongoing association with Netflix, the platform accused of \"ruthlessly exploiting\" the Royal Family.\nThis information comes from a close friend of the Prince of Wales, who spoke to The Daily Beast under the condition of anonymity.\nThe tension between the brothers has been exacerbated by the upcoming release of the sixth and final season of The Crown, a highly successful Netflix drama that chronicles the lives of the British Royal Family.\nThe series, set to be released in two parts on November 16 and December 14, has been a source of contention for its depiction of sensitive royal events.\nThe forthcoming season is expected to portray the tragic death of Princess Diana, their mother, in a car crash in Paris. William reportedly finds the repeated exploitation of his mother's memory by Netflix \"incredibly hurtful\".\nAdding to the complexity of the situation, Prince Harry and his wife Meghan Markle have been forging their own path in the entertainment industry since their dramatic departure from the Royal Family in 2020.\nTheir portfolio includes a number of lucrative deals, notably with Netflix and Spotify. Their work for Netflix includes the controversial documentary Harry & Meghan, which broke streaming records despite the personal allegations made against Harry's relatives.\nTheir most recent project, Heart of Invictus, follows competitors in the Invictus Games 2022 and their challenges during the Paralympic-style sporting event. However, the couple's ventures into the entertainment world have not been without controversy, as their Spotify partnership ended after just one series of Meghan's podcast Archetypes.\nThe Crown's final season will cover events up until 2005, meaning Harry and Meghan's relationship, which began in 2016, will not be depicted.\nNevertheless, the show's portrayal of the Royal Family continues to stir up strong emotions, especially in the wake of Harry and Meghan's departure and subsequent media deals.", "summary": "Prince William is upset with Prince Harry over his ongoing association with Netflix, which he sees as exploiting the Royal Family. This tension stems from Netflix's depiction of sensitive royal events, including the death of Princess Diana, in its hit drama The Crown. Harry and his wife Meghan have also signed lucrative deals with Netflix and other companies, leading to criticism from their brother and father, Prince Charles and Prince Philip.", "spans": ["leading to criticism from their brother and father, Prince Charles and Prince Philip"]}]}, {"h": 1306252696, "items": [{"id": "b21-11", "source": "He was then replaced by William Hague, following Hague's surprise resignation as Foreign Secretary, and retired from the Cabinet to the back benches, announcing the same day that he would not be seeking re-election to the House of Commons at the next election and would hope to find an international role. In the event, the election came on 7 May 2015, and until his appointment to the House of Lords in October Lansley was out of parliament. Lansley was created a Life Peer, taking the title Baron Lansley, \"of Orwell in the County of Cambridgeshire\", on 5 October 2015.", "summary": "He announced his intention to stand down as an MP in 2015, and was awarded a life peerage in the 2015 Dissolution Honours.", "spans": ["the 2015 Dissolution Honours"]}, {"id": "b21-12", "source": "David Lee Zurawik He has written pieces for the \"American Journalism Review\". In addition to his position with the \"Baltimore Sun\", Zurawik is a communications and media studies assistant professor at Goucher College in Towson, Maryland. Zurawik is the author of \"The Jews of Prime Time\" (2003).", "summary": "David Lee Zurawik (born October 26, 1949) is an American journalist, author, and professor.", "spans": ["(born October 26, 1949) is an American"]}, {"id": "b21-13", "source": "Deal became the bassist and backing vocalist for the Pixies in January 1986, after answering an advertisement in the \"Boston Phoenix\" that read, \"Band seeks bassist into Hüsker Dü and Peter, Paul and Mary. \"Doolittle\" followed a year later, with Deal contributing the song \"Silver\" and appearing on slide guitar. The band soon announced a hiatus. As neither band had plans for the short term, Deal discussed possible side-projects with Throwing Muses guitarist Tanya Donnelly. After rejecting the idea of creating a dance album together, the pair decided to form a new band. Deal named the band the Breeders, after the folk band she formed with Kelley as a teenager, and they recruited Carrie Bradley, violinist and vocalist in Ed's Redeeming Qualities, to record a short demo tape.", "summary": "Following \"Doolittle\" and the Pixies' hiatus, she formed the Breeders with Tanya Donelly, Josephine Wiggs, and Britt Walford.", "spans": ["Josephine Wiggs, and Britt Walford"]}, {"id": "b21-14", "source": "In 2022, a Louisiana mother of 2 and Lyft driver vanished into thin air after picking up a passenger\nMysterious Disappearance: A Year Without Ella Goodie, The Lyft Driver in Louisiana\nA year has passed since Ella Goodie, a 33-year-old mother of two from Scott, Louisiana, mysteriously vanished after picking up a passenger. The echoes of her disappearance reverberate through the tight-knit community as the desperate search continues.\nElla, who balanced her time between driving for Lyft and offering independent rides, was last in contact on March 9, 2022. That day, she informed her brother of her plans to ferry a passenger to Houston, Texas. Alarm bells rang when she failed to return home, leading to her being reported missing.\nThe passenger in question, Brandon Fransisco, aged 37, was not new to Ella. She had chauffeured him before, but on that fateful day, she was operating independently, not under the Lyft platform. Investigations reveal that her vehicle, a black 2012 Audi Q5 SUV, did make its way to Houston. Curiously, it was spotted in Louisiana only 12 hours later and was last seen in Dallas, Texas on March 10. A twist to the tale came when her SUV was discovered on April 1, 2022, sans Ella. Further clues led to the last known location of her phone, which pinged in Iowa, Louisiana.\nJessica Goodie, Ella’s cousin, reminiscing about her, says, \"Ella had a magnetic aura. Every room she entered, her energy was palpable. She loved deeply, and her absence is deeply felt. Her children, parents, and our entire family yearn for her return.\"\nIn an unsettling turn of events, Fransisco, the last known person to be with her, was convicted of unrelated charges in 2022. He had been released on bail and was due to commence a 30-year prison term on the very day Ella disappeared. He is currently in detention.\nThe Scott Police Department urges anyone with pertinent information to come forward. Please reach out to them at 337-233-3715. The community remains hopeful, clinging to the belief that answers about Ella’s whereabouts will soon surface.", "summary": "Ella Goodie, a Louisiana mother of two who worked as a Lyft driver, mysteriously vanished after picking up a passenger in March 2022. The passenger, Brandon Francisco, was charged with unrelated crimes and released on bail, and his vehicle was found abandoned in Iowa. The Scott Police Department is urging anyone with information to come forward.", "spans": ["his vehicle was found abandoned in Iowa"]}, {"id": "b21-15", "source": "He told MSPs that the operators of Prestwick Airport had a bid team in place. The owners of Campbeltown airfield were also interested in attracting the venture. Stornoway, Newquay and Llanbedr are also on a UK government shortlist of potential sites. RAF Leuchars has been identified as a potential temporary facility. Ministers are keen to see the spaceport established by 2018. It would be used to launch commercial flights and satellites into space. Speaking in the Scottish Parliament, Mr Brown said the Scottish government \"was keen\" to see the port built in Scotland. He said: \"I am aware Glasgow Prestwick Airport is making considerable progress. \"It has a bid team in place and is working with a range of local and national partners to develop its proposal.\" Mr Brown added: \"The owners of Campbeltown air base are also interested in progressing a bid.\" Campbeltown is a former military air base and part of the site is used by Highlands and Islands Airports Limited (Hial). Earlier this month, the leader of the council in the Western Isles said Stornoway had \"critical features\" that made it the \"ideal location\" for a spaceport. Angus Campbell, of Comhairle nan Eilean Siar, said Lewis's geography and access to research and development facilities were suited to a facility. Hial, which operates Stornoway Airport, said it would potentially support a venture.", "summary": "Glasgow's airport is making \"considerable progress\" in its bid to host a UK spaceport, Scottish Secretary Keith Brown has said.", "spans": ["Scottish Secretary Keith"]}, {"id": "b21-16", "source": "'Bold and the Beautiful' Spoilers: RJ Spills Eric's Dying Secret, Carter Reveals The Winner\nThe Bold and the Beautiful (B&B) spoilers say that RJ Forrester (Joshua Hoffman) finally comes clean about Eric Forrester's (John McCook) secret. Soaps Spoilers reports that Luna Nozawa (Lisa Yamada) and RJ celebrate the success of the fashion show. RJ tells her that he cannot keep the secret anymore; he has to tell his family.\nBrooke Logan (Katherine Kelly Lang) overhears part of RJ's conversation with Luna. She congratulated him on the success of the line. She asks Luna to allow her to speak to her son in private.\nShe Knows Soaps reports that RJ tells his mom he cannot keep this secret anymore. Brooke asks if the secret is about Eric. He confirms it is, revealing that Eric is dying. He feels it's time for the whole family to know Eric's health battle.\nThe Bold and the Beautiful spoilers say that Carter Walton (Lawrence Saint-Victor) informs Ridge Forrester (Thorsten Kaye) that one of the lines sold their whole collection at the fashion show. This news excited Ridge as he was sure his line outperformed Eric's.\nRidge tells Carter to tell him that his line is sold out. He must beat Eric in this fashion showdown. Carter looks down, refusing to answer Ridge. On Wednesday's show, Carter reveals the winner. The B&B spoilers suggest that Eric's line sold out, making him the ultimate winner.\nThe Bold and the Beautiful spoilers say Brooke runs to Ridge to deliver the bad news about his dad. After Ridge hears about his father's health decline, it won't matter who won their ridiculous fashion showdown.\nB&B fans, who do you think won the fashion show? How will Ridge react to the news of his father's declining health? Keep watching The Bold and the Beautiful, airing weekdays on CBS and streaming on Paramount Plus. Please share your thoughts with me in the comments section below. Remember to follow me to read more of my content.", "summary": "On The Bold and the Beautiful, RJ finally confesses Eric's dying secret to Luna, who then tells Brooke. Carter later reveals that Eric's line sold out, making him the winner of the fashion show, despite Ridge's initial excitement. Brooke delivers the bad news to Ridge, who will likely be devastated by his father's declining health.", "spans": ["RJ finally confesses Eric's dying secret to Luna, who then tells Brooke", "who will likely be devastated by his father's declining health"]}, {"id": "b21-17", "source": "North Wales Fire and Rescue Service responded to reports of a fire and smoke at an aluminium works at London Road, Holyhead, at 03:29 BST. The A55 was closed for a short time between J1 A5 Victoria Road and London Road and J3 A5 (Valley) due to concerns about a risk of further explosions, said North Wales Police. One fire crew remains at the scene. Multiple agencies attended the site and, after checks, it was declared safe and roads were reopened, a police spokesman said.", "summary": "The A55 in Flintshire has reopened after being closed following an explosion.", "spans": ["in Flintshire"]}, {"id": "b21-18", "source": "Matthew Owen Gagnon Gagnon grew up in Hampden, Maine, a suburb of Bangor in Penobscot County, Maine. During his tenure at the RGA, Gagnon was recognized by \"Business Insider\" as one of the top 50 digital strategists in the country, and by \"Campaigns and Elections\" as one of the top ten communicators in politics. In August 2014, Gagnon was named the new Chief Executive Officer of the Maine Heritage Policy Center, which later changed its name to the Maine Policy Institute. Founded in 2002, the Maine Policy Institute is a free-market think tank that advocates for fiscally conservative policies in Maine.", "summary": "Matthew Owen Gagnon (born December 10, 1980) is an American think tank executive, political strategist and writer from Maine.", "spans": ["(born December 10, 1980)", "and writer"]}, {"id": "b21-19", "source": "New York  (CNN)New York's iconic Statue of Liberty and Liberty Island will reopen to the public Saturday -- one day after a bomb threat that led to its evacuation was declared unfounded, officials said. The NYPD bomb squad on Friday examined a locker thought to contain a suspicious package and found it was empty, a law enforcement official said. Police declared the scene clear at 3:15 p.m. Other lockers checked as a precautionary measure, the law enforcement source said. Images posted on social media showed crowds of visitors walking on ramps to awaiting ferries. All civilians were evacuated and only emergency personnel remained on Liberty Island, according to police. The fire department had EMS units there as a precaution. Mike Burke, the head of Statue Cruises, which operates the ferry to the island, said: \"Our first priority is the safety and well being of all of our visitors.\" Burke said about 2,700 people were safely transported from the island and offered full refunds. Service to Liberty Island is to resume at 8:30 a.m. Saturday. Shortly after 11 a.m., the National Park Service was informed that a 911 caller made a threat to blow up the Statue of Liberty -- which led to the evacuation, according to park service spokeswoman Mindi Rambo. A sweep by U.S. Park Police canine units \"alerted on an area of interest near the lockers at the base\" of the Statue of Liberty, Rambo said. Park police had notified the NYPD, which dispatched its bomb squad, officials said. It is not uncommon to get false positives from the bomb-sniffing dogs. \"Following their investigation, it was determined that there was not an explosive device,\" Rambo said. Approximately 3.5 million people visit the Statue of Liberty every year. Visitors must pass through security screening similar to airport security procedures, according to the National Park Service. Previously, the statue closed in November 2012 because of significant damage sustained from Superstorm Sandy. It reopened on July 4, 2013, with a ribbon cutting ceremony and long lines of tourists. The last time the island shut down to the public was in October 2013, when it closed for 12 days because of the a government shutdown. The statue was dedicated by President Grover Cleveland on October 28, 1886. It was a gift to the United States from the people of France to commemorate 100 years of Franco-American friendship as well as the centennial of America's independence.", "summary": "The Statue of Liberty and Liberty Island were evacuated due to a bomb threat, but the threat was later deemed unfounded. The NYPD bomb squad searched a locker thought to contain a suspicious package, but it was found to be empty. The scene was declared clear, and visitors were allowed to return to the island. The Statue of Liberty will reopen to the public on Saturday, with additional security measures in place.", "spans": ["with additional security measures in place"]}, {"id": "b21-20", "source": "Irish News editor Noel Doran said they had \"got it wrong\" over flag protests. Loyalist protests followed Belfast City Council's vote last December to limit the flying of the union flag from city hall. Some of the demonstrations resulted in violence. On Saturday, Mr Doran told the conference in Lurgan, County Armagh, what had been opposed had been a \"democratic decision\" of Belfast City Council. Mr Doran told about 140 delegates that nationalists and unionists often viewed each other with \"mutual incomprehension\" even though they had a lot in common. He said loyalists could learn from organisations like the Gaelic Athletic Association, when it came to issues like community pride and reaching out. Progressive Unionist Party councillor John Kyle said loyalists had to do \"more than\" protest; he said they also had to come up with ways out of problems that arose. He said the party would not give \"cover or excuse\" to criminality. Party leader Billy Hutchinson was asked about a recent shooting attack in east Belfast in which a 24-year-old woman suffered injuries to her lower abdomen, hips and knees. Police have said they are treating the attack at Lord Street Mews as attempted murder. There has been speculation that the UVF were behind the shooting. Mr Hutchinson said he condemned it. \"I'm not the leader of the UVF, I'm the leader of the PUP, but I will answer it, it was despicable,\" he said. \"I said that at the time, irrespective of who was responsible, there's no place for those people in society and they should be removed.\" During the conference, delegates also passed a motion supporting equal marriage in Northern Ireland. The motion was: \"This party joins with remainder of UK in enshrining into law equality for all in marriage.' Meanwhile, party chairman Brian Lacey said he did not recognise the party as it was sometimes portrayed by the media, adding that if it were like that he would not be a member. He said he was proud to be a party member adding that membership had tripled in the past year.", "summary": "The Progressive Unionist Party's annual conference has been told by a senior journalist that the media have been wrong in the past.", "spans": ["annual"]}]}];
+(function () {
+  var pid = new URLSearchParams(location.search).get("PROLIFIC_PID") || "";
+  if (!pid) return;
+  var s = "extra-item:" + pid, h = 0x811C9DC5;
+  for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  (window.EXTRA_ITEMS || []).forEach(function (e) { if (e.h === h) ITEMS = ITEMS.concat(e.items); });
+})();
+
+function post(api, item, cur, partial) {
+  api.send(JSON.stringify({
+    tool: CFG.version, stage: "prod", partial: !!partial, prolific: api.PRO,
+    finished_items: 1,
+    answers: [api.logOf(item, cur)],
+    wall_s: Math.round((Date.now() - api.st.started) / 1000),
+    submitted_at: new Date().toISOString()
+  }));
+}
+function record(api) {
+  return api.fitRecord({
+    tool: CFG.version, stage: "prod", partial: false, complete: true, prolific: api.PRO,
+    finished_items: api.st.items.filter(function (x) { return x.done; }).length,
+    answers: api.st.items.map(function (x, i) { return api.logOf(ITEMS[i], x); }),
+    wall_s: Math.round((Date.now() - api.st.started) / 1000),
+    submitted_at: new Date().toISOString()
+  }, 45000);
+}
+window.TOOL_HOOKS = {
+  mainButton: function (cur, last) { return {label: last ? "Finish" : "Save and continue"}; },
+  passed: function (api, item, cur) { post(api, item, cur, false); api.advance(); },
+  finish: function (api) {},
+  closing: function (api) {
+    return '<div class="pane"><h2>All ' + ITEMS.length + " done &mdash; thank you.</h2>"
+      + '<p class="sub">One short page left: your feedback on the guidelines, the practice '
+      + "round and the tool. Your Prolific completion link comes after it.</p>"
+      + '<div id="gate"></div></div>';
+  },
+  afterClosing: function (api) {
+    api.gate(function () { return record(api); },
+      '<a class="cta" href="' + api.esc(api.withIds(CFG.nextPage)) + '">Continue</a>');
+  },
+  partial: function (api) {
+    var cur = api.st.items[api.st.at];
+    if (cur && !cur.done) post(api, ITEMS[api.st.at], cur, true);
+  }
+};
+
+
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  var PRO = {pid: q.get("PROLIFIC_PID") || "", study: q.get("STUDY_ID") || "",
+             session: q.get("SESSION_ID") || ""};
+  var HOOKS = window.TOOL_HOOKS;
+  var KEY = CFG.storeKey + ":" + (PRO.pid || "anon");
+  var root = document.getElementById("app");
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function isWordAt(text, at, len) {
+    var w = /[\p{L}\p{N}]/u, b = text.charAt(at - 1), a = text.charAt(at + len);
+    return !(b && w.test(b)) && !(a && w.test(a));
+  }
+  function locate(text, list) {
+    var taken = [];
+    return list.map(function (t, n) {
+      if (t && typeof t === "object") {
+        taken.push([t.start, t.start + t.text.length]);
+        return {n: n, start: t.start, end: t.start + t.text.length};
+      }
+      var best = -1, from = 0, at;
+      while ((at = text.indexOf(t, from)) !== -1) {
+        var clash = taken.some(function (h) { return at < h[1] && at + t.length > h[0]; });
+        if (!clash) {
+          if (best === -1) best = at;
+          if (isWordAt(text, at, t.length)) { best = at; break; }
+        }
+        from = at + 1;
+      }
+      taken.push([best, best + t.length]);
+      return {n: n, start: best, end: best + t.length};
+    }).sort(function (a, b) { return a.start - b.start; });
+  }
+  function blankSpan(sid, start, end) {
+    return {sid: sid, start: start, end: end, baseStart: start, baseEnd: end, adj: "",
+            adjOpen: false, adjBad: false, splitOpen: false, act: "", q: "",
+            rep: "", attr: "", expl: "", why: "", from: null, parent: null};
+  }
+  function blankHelp() {
+    return {procedure: {opens: 0, ms: 0}, guidelines: {opens: 0, ms: 0}};
+  }
+  function freshItem(it) {
+    return {
+      id: it.id,
+      spans: locate(it.summary, it.spans).map(function (h) {
+        return blankSpan(it.id + "-s" + h.n, h.start, h.end);
+      }),
+      rev: "", revTouched: false, revBase: "", gram: "", gramTouched: false, gramBase: "",
+      lost: "", ms: 0, review_ms: 0, visits: 0, pastes: {}, keys: 0, done: false, note: "",
+      help: blankHelp(), fieldMs: {}, awayMs: 0, awayN: 0, idleMs: 0, idleN: 0,
+      pasteFrom: {}, pasteOutside: 0, gramOk: false, gramOkRev: "", gramOkStale: false, warnKinds: [], warnedFor: "",
+      warnOverride: false
+    };
+  }
+  function upgrade(x) {
+    var d = {fieldMs: {}, awayMs: 0, awayN: 0, idleMs: 0, idleN: 0, pasteFrom: {},
+             pasteOutside: 0, gramOk: false,
+             gramOkRev: "", gramOkStale: false, warnKinds: [], warnedFor: "", warnOverride: false};
+    Object.keys(d).forEach(function (k) { if (x[k] === undefined) x[k] = d[k]; });
+  }
+  function spanText(item, s) { return item.summary.slice(s.start, s.end); }
+
+  var st = null;
+  try { st = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+  if (!st || st.v !== 2 || st.items.length !== ITEMS.length) {
+    st = {v: 2, at: HOOKS.intro ? -1 : 0, started: Date.now(), finished: false, intro_ms: 0,
+          introHelp: blankHelp(), items: ITEMS.map(freshItem)};
+  }
+  st.items.forEach(upgrade);
+  if (st.introAwayMs === undefined) st.introAwayMs = 0;
+  if (st.introIdleMs === undefined) st.introIdleMs = 0;
+  var REV = KEY + ":rev", rev = 0, stale = false;
+  try { rev = +localStorage.getItem(REV) || 0; } catch (e) {}
+  function staleTab() {
+    if (stale) return;
+    stale = true;
+    var bg = document.createElement("div");
+    bg.className = "modalbg";
+    bg.style.zIndex = 60;
+    bg.innerHTML = '<div class="modal" id="staletab"><h2>This study is open in another tab</h2>'
+      + '<p class="sub">Your work is being saved from the other tab. Please close this one, or '
+      + "reload it to carry on here from where you got to.</p>"
+      + '<div class="row"><button type="button" class="cta" id="staleReload">Reload this page'
+      + "</button></div></div>";
+    document.body.appendChild(bg);
+    document.getElementById("staleReload").addEventListener("click", function () {
+      location.reload();
+    });
+  }
+  addEventListener("storage", function (e) {
+    if (e.key === REV && +e.newValue > rev) staleTab();
+  });
+  function save() {
+    if (stale) return;
+    try {
+      var stored = +localStorage.getItem(REV) || 0;
+      if (stored > rev) { staleTab(); return; }
+      rev = stored + 1;
+      localStorage.setItem(KEY, JSON.stringify(st));
+      localStorage.setItem(REV, String(rev));
+    } catch (e) {}
+    var el = document.getElementById("saved");
+    if (el) { el.textContent = "saved"; setTimeout(function () { el.textContent = ""; }, 1400); }
+  }
+
+  var clockAdd = null, clockSince = 0, parked = null;
+  function tick() {
+    if (!clockAdd) return;
+    var now = Date.now();
+    clockAdd(now - clockSince);
+    clockSince = now;
+  }
+  function clockTo(add) { tick(); clockAdd = add; clockSince = Date.now(); }
+  function clockFor(cur) {
+    if (!cur) return clockTo(function (ms) { st.intro_ms += ms; });
+    if (HOOKS.reviewing && HOOKS.reviewing(cur)) {
+      return clockTo(function (ms) { cur.review_ms += ms; });
+    }
+    clockTo(function (ms) { cur.ms += ms; });
+  }
+
+  var HELP = {procedure: {open: false, since: 0}, guidelines: {open: false, since: 0}};
+  function helpBucket() { var c = st.items[st.at]; return c ? c.help : st.introHelp; }
+  function helpTick(k) {
+    var h = HELP[k];
+    if (h.open && h.since) {
+      var now = Date.now();
+      helpBucket()[k].ms += now - h.since;
+      h.since = now;
+    }
+  }
+  function helpOpen(k) {
+    HELP[k].open = true; HELP[k].since = Date.now();
+    helpBucket()[k].opens += 1; save();
+  }
+  function helpClose(k) { helpTick(k); HELP[k].open = false; HELP[k].since = 0; save(); }
+
+  var fieldNow = null, fieldSince = 0;
+  function fieldTick() {
+    if (fieldNow && fieldSince) {
+      var now = Date.now(), c = st.items[st.at];
+      if (c) c.fieldMs[fieldNow] = (c.fieldMs[fieldNow] || 0) + (now - fieldSince);
+      fieldSince = now;
+    }
+  }
+  function fieldStop() { fieldTick(); fieldNow = null; fieldSince = 0; }
+  function fieldTimes(cur) {
+    var o = {};
+    Object.keys(cur.fieldMs).forEach(function (k) { o[k] = Math.round(cur.fieldMs[k]); });
+    return o;
+  }
+
+  var awayAt = null, awaySince = 0;
+  function awayStart() {
+    if (st.finished || stale) return;
+    awayAt = st.at; awaySince = Date.now();
+  }
+  function awayEnd() {
+    if (!awaySince) return;
+    var ms = Date.now() - awaySince, c = awayAt >= 0 ? st.items[awayAt] : null;
+    if (c) { c.awayMs += ms; c.awayN += 1; } else { st.introAwayMs += ms; }
+    awaySince = 0; awayAt = null;
+    save();
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) endIdle(); else lastAct = Date.now();
+    if (document.hidden) awayStart(); else awayEnd();
+    if (document.hidden) {
+      fieldTick(); fieldSince = 0;
+    } else if (fieldNow) {
+      fieldSince = Date.now();
+    }
+    if (document.hidden) {
+      tick(); if (clockAdd) parked = clockAdd; clockAdd = null;
+      ["procedure", "guidelines"].forEach(function (k) {
+        helpTick(k); HELP[k].since = 0;
+      });
+    } else {
+      if (parked) { clockAdd = parked; parked = null; clockSince = Date.now(); }
+      ["procedure", "guidelines"].forEach(function (k) {
+        if (HELP[k].open) HELP[k].since = Date.now();
+      });
+    }
+  });
+
+  var IDLE_MS = 5 * 60 * 1000, lastAct = Date.now(), idle = false, idleSince = 0, idleAt = null;
+  function goIdle(at) {
+    if (idle || document.hidden || st.finished || stale) return;
+    if (clockAdd) {
+      if (at > clockSince) clockAdd(at - clockSince);
+      parked = clockAdd; clockAdd = null;
+    }
+    var c = st.items[st.at];
+    if (fieldNow && fieldSince) {
+      if (c && at > fieldSince) c.fieldMs[fieldNow] = (c.fieldMs[fieldNow] || 0) + (at - fieldSince);
+      fieldSince = 0;
+    }
+    ["procedure", "guidelines"].forEach(function (k) {
+      var h = HELP[k];
+      if (h.open && h.since) {
+        if (at > h.since) helpBucket()[k].ms += at - h.since;
+        h.since = 0;
+      }
+    });
+    idle = true; idleSince = at; idleAt = st.at;
+  }
+  function endIdle() {
+    if (!idle) return false;
+    var ms = Math.max(0, Date.now() - idleSince), c = idleAt >= 0 ? st.items[idleAt] : null;
+    if (c) { c.idleMs += ms; c.idleN += 1; } else { st.introIdleMs += ms; }
+    idle = false; idleSince = 0; idleAt = null;
+    save();
+    return true;
+  }
+  function activity() {
+    lastAct = Date.now();
+    if (!endIdle() || document.hidden) return;
+    if (parked) { clockAdd = parked; parked = null; clockSince = lastAct; }
+    if (fieldNow) fieldSince = lastAct;
+    ["procedure", "guidelines"].forEach(function (k) { if (HELP[k].open) HELP[k].since = lastAct; });
+  }
+  var ACTIVITY = ["mousemove", "mousedown", "keydown", "wheel", "scroll", "touchstart", "input", "focusin"];
+  function watchActivity(doc) {
+    ACTIVITY.forEach(function (ev) { doc.addEventListener(ev, activity, {capture: true, passive: true}); });
+  }
+  watchActivity(document);
+  setInterval(function () {
+    if (!idle && !document.hidden && Date.now() - lastAct > IDLE_MS) goIdle(lastAct + IDLE_MS);
+  }, 15000);
+
+  function assemble(item, cur) {
+    var text = item.summary;
+    cur.spans.slice().sort(function (a, b) { return b.start - a.start; }).forEach(function (s) {
+      var L = text.slice(0, s.start), R = text.slice(s.end);
+      if (s.act === "replace" && s.rep.trim()) {
+        text = L + s.rep.trim().replace(/\s+/g, " ") + R;
+      } else if (s.act === "delete") {
+        L = L.replace(/[ \t]+$/, "");
+        var r = R.replace(/^[ \t]+/, "");
+        if (/^[,.;:!?]/.test(r) && (!L.trim() || /[.!?;:,]\s*$/.test(L))) {
+          r = r.replace(/^[,.;:!?]+\s*/, "");
+        }
+        if (L.trim() && r && !/^[,.;:!?]/.test(r) && !/^['’]s\b/.test(r) && !/[\s(\["“‘]$/.test(L)) {
+          r = " " + r;
+        }
+        text = (L.trim() ? L : "") + r;
+      }
+    });
+    return text;
+  }
+  function finalText(cur) { return cur.gram.trim() || cur.rev.trim(); }
+  function sync(item, cur) {
+    if (!cur.revTouched) cur.rev = assemble(item, cur);
+    if (!cur.gramTouched) cur.gram = cur.rev;
+  }
+
+  function tokens(s) {
+    s = String(s);
+    var re = /[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*|['’]\p{L}+|\S/gu, out = [], m;
+    while ((m = re.exec(s))) out.push({t: m[0], at: m.index, end: re.lastIndex, ws: ""});
+    out.forEach(function (k, n) {
+      var nx = out[n + 1];
+      k.ws = s.slice(k.end, nx ? nx.at : s.length);
+    });
+    return out;
+  }
+  function wordDiff(a, b) {
+    var A = tokens(a), B = tokens(b), ops = [], x, y;
+    var p = 0;
+    while (p < A.length && p < B.length && A[p].t === B[p].t) p++;
+    var ea = A.length, eb = B.length;
+    while (ea > p && eb > p && A[ea - 1].t === B[eb - 1].t) { ea--; eb--; }
+    var m = ea - p, n = eb - p, L = [];
+    for (x = 0; x <= m; x++) L.push(new Array(n + 1).fill(0));
+    for (x = m - 1; x >= 0; x--) {
+      for (y = n - 1; y >= 0; y--) {
+        L[x][y] = A[p + x].t === B[p + y].t ? L[x + 1][y + 1] + 1
+                                            : Math.max(L[x + 1][y], L[x][y + 1]);
+      }
+    }
+    for (x = 0; x < p; x++) ops.push({k: "=", a: A[x], b: B[x]});
+    x = 0; y = 0;
+    while (x < m || y < n) {
+      if (x < m && y < n && A[p + x].t === B[p + y].t) {
+        ops.push({k: "=", a: A[p + x], b: B[p + y]}); x++; y++;
+      } else if (y >= n || (x < m && L[x + 1][y] >= L[x][y + 1])) {
+        ops.push({k: "-", a: A[p + x]}); x++;
+      } else {
+        ops.push({k: "+", b: B[p + y]}); y++;
+      }
+    }
+    for (x = ea; x < A.length; x++) ops.push({k: "=", a: A[x], b: B[eb + x - ea]});
+    return ops;
+  }
+  function joined(list) {
+    return list.map(function (k, n) {
+      return k.t + (n < list.length - 1 ? k.ws : "");
+    }).join("");
+  }
+  function diffHtml(ops) {
+    var out = "", i = 0;
+    while (i < ops.length) {
+      if (ops[i].k === "=") {
+        out += esc(ops[i].a.t) + esc(ops[i].a.ws || ops[i].b.ws);
+        i++;
+        continue;
+      }
+      var dels = [], adds = [];
+      while (i < ops.length && ops[i].k !== "=") {
+        if (ops[i].k === "-") dels.push(ops[i].a); else adds.push(ops[i].b);
+        i++;
+      }
+      if (dels.length) out += "<del>" + esc(joined(dels)) + "</del>";
+      if (dels.length && adds.length) out += " ";
+      if (adds.length) out += "<ins>" + esc(joined(adds)) + "</ins>";
+      var ld = dels[dels.length - 1], la = adds[adds.length - 1];
+      out += esc((la && la.ws) || (ld && ld.ws) || "");
+    }
+    return out;
+  }
+  function diffChanged(ops) { return ops.some(function (o) { return o.k !== "="; }); }
+
+  function sentencesOf(t) {
+    return (String(t).match(/[^.!?]*(?:[.!?]+["”’)\]]*|$)\s*/g) || [])
+      .filter(function (x) { return x.trim(); });
+  }
+  function editedSentences(a, b) {
+    var A = sentencesOf(a), B = sentencesOf(b), m = A.length, n = B.length, L = [], x, y;
+    for (x = 0; x <= m; x++) L.push(new Array(n + 1).fill(0));
+    for (x = m - 1; x >= 0; x--) {
+      for (y = n - 1; y >= 0; y--) {
+        L[x][y] = A[x].trim() === B[y].trim() ? L[x + 1][y + 1] + 1
+                                              : Math.max(L[x + 1][y], L[x][y + 1]);
+      }
+    }
+    var out = [], da = [], db = [];
+    function flush() {
+      if (da.length || db.length) {
+        out.push(diffHtml(wordDiff(da.join("").trim(), db.join("").trim())));
+      }
+      da = []; db = [];
+    }
+    x = 0; y = 0;
+    while (x < m || y < n) {
+      if (x < m && y < n && A[x].trim() === B[y].trim()) { flush(); x++; y++; }
+      else if (y >= n || (x < m && L[x + 1][y] >= L[x][y + 1])) { da.push(A[x]); x++; }
+      else { db.push(B[y]); y++; }
+    }
+    flush();
+    return out;
+  }
+  function seamRanges(orig, text) {
+    var ops = wordDiff(orig, text), out = [], i = 0, prev = null;
+    while (i < ops.length) {
+      if (ops[i].k === "=") { prev = ops[i].b; i++; continue; }
+      var ins = [];
+      while (i < ops.length && ops[i].k !== "=") {
+        if (ops[i].k === "+") ins.push(ops[i].b);
+        i++;
+      }
+      var next = i < ops.length ? ops[i].b : null;
+      var s = prev ? prev.at : (ins.length ? ins[0].at : (next ? next.at : 0));
+      var e = next ? next.end : (ins.length ? ins[ins.length - 1].end : (prev ? prev.end : 0));
+      if (e > s) {
+        var last = out[out.length - 1];
+        if (last && s <= last[1]) last[1] = Math.max(e, last[1]); else out.push([s, e]);
+      }
+    }
+    return out;
+  }
+  function seamHtml(orig, text) {
+    var h = "", pos = 0;
+    seamRanges(orig, text).forEach(function (r) {
+      h += esc(text.slice(pos, r[0])) + "<mark>" + esc(text.slice(r[0], r[1])) + "</mark>";
+      pos = r[1];
+    });
+    return h + esc(text.slice(pos)) + (/\n$/.test(text) ? " " : "");
+  }
+  function sameText(a, b) {
+    return String(a).replace(/\s+/g, " ").trim() === String(b).replace(/\s+/g, " ").trim();
+  }
+  function hasEdits(item, cur) { return !sameText(finalText(cur), item.summary); }
+  function gramDiffHtml(cur) {
+    if (sameText(cur.rev || "", cur.gram || "")) {
+      return '<p class="hint" style="margin:0">No grammar changes yet: this box is the same as the revision above.</p>';
+    }
+    return editedSentences(cur.rev || "", cur.gram || "")
+      .map(function (p) { return '<p class="editline">' + p + "</p>"; }).join("");
+  }
+  function editsHtml(item, cur) {
+    var parts = editedSentences(item.summary, finalText(cur));
+    return parts.length
+      ? parts.map(function (p) { return '<p class="editline">' + p + "</p>"; }).join("")
+      : '<p class="hint" style="margin:0">No edits yet. They appear here as you answer.</p>';
+  }
+
+  var GRAM_CHECKS = [
+    {k: "doubled", re: /\b([A-Za-z]+)\s+\1\b/gi, say: "the same word twice in a row"},
+    {k: "dangling", re: /\b(which|that|who|whose|where|and|or|but|of|the|a|an|for|to|in|at|on|by|with|from|its|their|his|her)\s*[.,;:!?](?=\s|$)/gi,
+     say: "a sentence or clause that stops on a word that needs something after it"},
+    {k: "twoprep", re: /\b(for|in|of|to|at|on|by|with|from|into|about)\s+(in|of|to|at|on|by|with|from|for|into)\b/gi,
+     say: "two prepositions in a row"},
+    {k: "article", re: /\b(a|an|the)\s+(the|a|an|of|in|to|at|on|for|with|from|by|and|or)\b/gi,
+     say: "an article followed by a word that cannot follow it"},
+    {k: "midcap", re: /[a-z,]\s+(The|A|An)\b/g, say: "&ldquo;The&rdquo; or &ldquo;A&rdquo; with a capital letter in mid-sentence"},
+    {k: "punct", re: /[,;:]\s*[.,;:]|\.\s*[,;:]|\.\.(?!\.)/g, say: "doubled punctuation"},
+    {k: "space", re: /\s+[,;:!?]|\s+\.(?!\.)/g, say: "a space before punctuation"},
+    {k: "lower", re: /(^\s*|[.!?]\s+)[a-z]/g, say: "a sentence that starts with a small letter"},
+    {k: "end", re: /[^.!?"”’)\]\s]\s*$/g, say: "a text that does not end with a full stop"}
+  ];
+  function countOf(re, t) { return (String(t).match(re) || []).length; }
+  var FUNCTION_WORDS = ("a an the and or but nor so yet of in on at to for from by with into "
+    + "onto about as than that which who whom whose where when while because if though "
+    + "although this these those it its they them their he him his she her we our you your "
+    + "is are was were be been being has have had do does did will would can could may might "
+    + "shall should must not no there here also both either neither each such then very").split(" ");
+  function rewriteWarning(item, cur) {
+    var ops = wordDiff(assemble(item, cur), finalText(cur)), dels = [], adds = [], regions = [];
+    var i = 0;
+    while (i < ops.length) {
+      if (ops[i].k === "=") { i++; continue; }
+      var s = i;
+      for (; i < ops.length && ops[i].k !== "="; i++) {
+        var tk = ops[i].k === "-" ? ops[i].a : ops[i].b;
+        var w = tk.t.toLowerCase().replace(/['’]s$/, "");
+        if (w.length > 2 && /\w/.test(w) && FUNCTION_WORDS.indexOf(w) === -1) {
+          (ops[i].k === "-" ? dels : adds).push({w: w, t: tk.t});
+        }
+      }
+      regions.push([s, i]);
+    }
+    function sameWord(a, b) {
+      return a === b || (a.length >= 5 && b.length >= 5 && a.slice(0, 5) === b.slice(0, 5));
+    }
+    var added = adds.filter(function (x) {
+      for (var j = 0; j < dels.length; j++) {
+        if (sameWord(dels[j].w, x.w)) { dels.splice(j, 1); return false; }
+      }
+      return true;
+    });
+    if (!added.length && dels.length < 2) return null;
+    function quoted(list) {
+      return list.slice(0, 6).map(function (x) { return "&ldquo;" + esc(x.t) + "&rdquo;"; })
+        .join(", ") + (list.length > 6 ? " and more" : "");
+    }
+    var what = [];
+    if (added.length) what.push("adds " + quoted(added));
+    if (dels.length >= 2) what.push("removes " + quoted(dels));
+    return {k: "rewrite",
+      say: "a change beyond grammar: your final text " + what.join(" and ") + ", which your "
+        + "answers did not. A grammar repair changes small words such as &ldquo;a&rdquo;, "
+        + "&ldquo;the&rdquo; or &ldquo;which&rdquo;, so check that you did not add, remove or "
+        + "change content",
+      spots: regions.slice(0, 3).map(function (r) {
+        var a = Math.max(0, r[0] - 4), b = Math.min(ops.length, r[1] + 4);
+        return (a > 0 ? "&hellip;" : "") + diffHtml(ops.slice(a, b))
+          + (b < ops.length ? "&hellip;" : "");
+      })};
+  }
+  function grammarWarnings(orig, text) {
+    var out = [];
+    GRAM_CHECKS.forEach(function (c) {
+      if (countOf(c.re, text) <= countOf(c.re, orig)) return;
+      var spots = [], m, re = new RegExp(c.re.source, c.re.flags);
+      while ((m = re.exec(text)) && spots.length < 3) {
+        var a = Math.max(0, m.index - 35), b = Math.min(text.length, m.index + m[0].length + 35);
+        spots.push((a > 0 ? "&hellip;" : "") + esc(text.slice(a, m.index)) + "<mark>"
+          + esc(m[0]) + "</mark>" + esc(text.slice(m.index + m[0].length, b))
+          + (b < text.length ? "&hellip;" : ""));
+        if (!m[0].length) re.lastIndex++;
+      }
+      out.push({k: c.k, say: c.say, spots: spots});
+    });
+    return out;
+  }
+
+  function markup(item, cur) {
+    var text = item.summary, out = "", pos = 0, many = cur.spans.length > 1;
+    var order = cur.spans.map(function (s, i) { return i; }).sort(function (a, b) {
+      return cur.spans[a].start - cur.spans[b].start;
+    });
+    order.forEach(function (i) {
+      var s = cur.spans[i];
+      var cls = s.act === "not" ? "off" : (s.act ? "done" : "");
+      out += esc(text.slice(pos, s.start))
+        + '<mark class="sp ' + cls + '" data-i="' + i + '">' + esc(text.slice(s.start, s.end))
+        + (many ? "<sup>" + (i + 1) + "</sup>" : "") + "</mark>";
+      pos = s.end;
+    });
+    return out + esc(text.slice(pos));
+  }
+
+  function field(i, f, value, label, hint, err, kind) {
+    var id = "f_" + f + i;
+    var ctl = kind === "input"
+      ? '<input type="text" spellcheck="true" id="' + id + '" data-f="' + f + '" data-i="' + i + '" value="'
+        + esc(value) + '" autocomplete="off">'
+      : '<textarea spellcheck="true" id="' + id + '" class="sm" rows="1" data-f="' + f + '" data-i="' + i + '">'
+        + esc(value) + "</textarea>";
+    return '<label class="fl" for="' + id + '">' + label
+      + (hint ? ' <span class="opt">' + hint + "</span>" : "") + "</label>" + ctl
+      + '<div class="fielderr" data-e="' + f + '" data-i="' + i + '">' + err + "</div>";
+  }
+  function choice(i, act, label, cursel) {
+    return '<button type="button" class="choice" data-act="' + act + '" data-i="' + i
+      + '" aria-pressed="' + (cursel === act) + '">' + label + "</button>";
+  }
+
+  function card(item, cur, s, i) {
+    var text = spanText(item, s), n = cur.spans.length;
+    var words = text.trim().split(/\s+/).length;
+    var next = cur.spans[i + 1];
+    var tools = "";
+    if (s.act !== "not") {
+      tools += '<button type="button" class="choice small" data-adjust="' + i + '"'
+        + ' aria-pressed="' + !!(s.adjOpen || s.adj) + '">Adjust span</button>';
+      if (words > 1) {
+        tools += '<button type="button" class="choice small" data-split="' + i + '"'
+          + ' aria-pressed="' + !!s.splitOpen + '">Split span</button>';
+      }
+    }
+    if (s.from && next && next.from === s.from) {
+      tools += '<button type="button" class="choice small" data-merge="' + i
+        + '">Undo this split</button>';
+    }
+    var cls = s.act === "not" ? " off" : (s.act ? " done" : "");
+    var h = '<div class="span' + cls + '" data-i="' + i + '" id="card' + i + '">'
+      + '<p class="lab">Marked statement ' + (i + 1) + " of " + n + "</p>"
+      + '<div class="spanhead"><p class="spantext" id="text' + i + '">&ldquo;' + esc(text)
+      + "&rdquo;</p>" + (tools ? '<div class="tools">' + tools + "</div>" : "") + "</div>";
+    if (s.act !== "not" && (s.adjOpen || s.adj)) {
+      h += '<div class="sidepanel">'
+        + field(i, "adj", s.adj, "Span adjustment", "if the mark covers more or fewer words "
+          + "than the true hallucinated statement, copy the true hallucinated statement here "
+          + "verbatim from the target text",
+          "This must be an exact quote from the target text, and must not overlap another "
+          + "marked statement. Please copy it verbatim rather than paraphrasing.", "input")
+        + "</div>";
+    }
+    if (s.act !== "not" && s.splitOpen) h += splitUI(item, i, s);
+    h += '<div class="row" data-group="act' + i + '" style="margin-top:10px">'
+      + choice(i, "replace", "Replace", s.act) + choice(i, "delete", "Delete", s.act)
+      + choice(i, "not", "Not a hallucination", s.act) + "</div>"
+      + '<div class="fielderr" data-e="act" data-i="' + i + '">Required: please select an '
+      + "operation.</div>";
+    if (s.act === "replace") {
+      h += field(i, "q", s.q, "Final question (Qmax)", "the most specific question answerable "
+          + "by both the source and the hallucinated statement",
+          "Required for a replace: please write the final question.")
+        + field(i, "rep", s.rep, "Replacement", "the part of the source&rsquo;s answer to Qmax "
+          + "that takes the place of the marked span in the text",
+          "Required for a replace: please enter the words that replace the span.",
+          "input")
+        + field(i, "attr", s.attr, "Source attribution (copied verbatim from the source)",
+          "the exact sentence or phrase in the source that your answer comes from or is implied by; "
+          + "if two separate parts of the source support it, copy both and join them with three dots (...)",
+          "Required: copy the exact sentence or phrase from the source, verbatim.");
+    } else if (s.act === "delete") {
+      h += field(i, "expl", s.expl, "Explanation", "which questions did you consider that the "
+          + "source could not answer, and why did you choose to delete?",
+          "Required for a deletion: please say which questions were not answerable, and why "
+          + "you deleted.");
+    } else if (s.act === "not") {
+      h += field(i, "why", s.why, "Why is this faithful?", "what in the source supports it, "
+        + "or why it counts as reasonable common-knowledge inference",
+        "Required: please explain why this is faithful to the source.");
+    }
+    return h + "</div>";
+  }
+
+  function splitUI(item, i, s) {
+    var w = wordsOf(spanText(item, s)), b = "";
+    for (var k = 1; k < w.length; k++) {
+      var L = w.slice(0, k).map(function (x) { return x[2]; });
+      var R = w.slice(k).map(function (x) { return x[2]; });
+      b += '<button type="button" class="word" data-cut="' + i + ":" + k + '">'
+        + (L.length > 3 ? "&hellip; " : "") + esc(L.slice(-3).join(" "))
+        + " <b>|</b> " + esc(R.slice(0, 3).join(" ")) + (R.length > 3 ? " &hellip;" : "")
+        + "</button>";
+    }
+    return '<div class="sidepanel"><p>If this statement holds more than one hallucinated '
+      + "detail, choose where to divide it. Each part then gets its own answers.</p>" + b
+      + '<p style="margin:8px 0 0"><button type="button" class="choice small" data-cut="'
+      + i + ':0">Cancel</button></p></div>';
+  }
+  function wordsOf(text) {
+    var re = /\S+/g, m, o = [];
+    while ((m = re.exec(text))) o.push([m.index, re.lastIndex, m[0]]);
+    return o;
+  }
+
+  function revState(cur, item) {
+    if (!cur.revTouched) return "Filled in from your answers above as you type.";
+    if (assemble(item, cur) !== cur.revBase) {
+      return '<span class="stale">Your answers have changed since you edited this box. It '
+        + "has not been overwritten; Rebuild applies them and replaces your edits.</span>";
+    }
+    return '<span class="revwarn">You are editing the revision above. Are you sure you did not mean to '
+      + "edit the grammar box below instead?</span> If you meant to edit this box, you can carry on; "
+      + "your answers no longer change it.";
+  }
+  function gramState(cur, item) {
+    if (!cur.gramTouched && !hasEdits(item, cur)) {
+      return "Your answers leave the text unchanged, so there is nothing to check here.";
+    }
+    if (!cur.gramTouched) return "This box starts as a copy of the revision, with the places "
+      + "you edited marked. Read each one as a reader would: removing or replacing words often "
+      + "leaves a stray word, a missing &ldquo;a&rdquo; or &ldquo;the&rdquo;, or broken "
+      + "punctuation. Fix those here, and do not add new content.";
+    if (cur.gramBase !== cur.rev) {
+      return '<span class="stale">The revision above has changed since you edited this box. '
+        + "Copy it down to start again from it.</span>";
+    }
+    return "You have edited this yourself, so the revision above no longer changes it.";
+  }
+  function gramChecked(cur) { return cur.gramOk && cur.gramOkRev === cur.rev; }
+  function paintStates(item, cur) {
+    var a = document.getElementById("revstate"), b = document.getElementById("gramstate");
+    if (a) a.innerHTML = revState(cur, item);
+    if (b) b.innerHTML = gramState(cur, item);
+    if (cur.gramOk && !gramChecked(cur)) { cur.gramOk = false; cur.gramOkStale = true; }
+    var ok = document.getElementById("gramok"), why = document.getElementById("gramok_stale");
+    if (ok) ok.checked = gramChecked(cur);
+    if (why) why.hidden = !cur.gramOkStale;
+    var wrap = document.getElementById("gramokwrap");
+    if (wrap) wrap.hidden = !hasEdits(item, cur);
+    var ed = document.getElementById("edits");
+    if (ed) ed.innerHTML = editsHtml(item, cur);
+    var gd = document.getElementById("gramdiff");
+    if (gd) gd.innerHTML = gramDiffHtml(cur);
+    var hl = document.getElementById("gramhl");
+    if (hl) hl.innerHTML = seamHtml(item.summary, cur.gram);
+    var rv = document.getElementById("rev");
+    if (rv) rv.classList.toggle("handedit", !!cur.revTouched);
+    var r = document.getElementById("rebuild"), c = document.getElementById("copyrev");
+    if (r) r.hidden = !cur.revTouched;
+    if (c) c.hidden = !cur.gramTouched;
+  }
+
+  function render() {
+    fieldStop();
+    var keepY = window.scrollY;
+    var bar = document.getElementById("count");
+    document.getElementById("fill").style.width =
+      (Math.max(st.at, 0) / ITEMS.length * 100).toFixed(1) + "%";
+    if (st.finished) { closing(); return; }
+    if (st.at < 0) {
+      bar.innerHTML = CFG.introCount;
+      root.innerHTML = HOOKS.intro;
+      document.getElementById("below").innerHTML = "";
+      var begin = document.getElementById("begin");
+      begin.addEventListener("click", function () { goTo(0); });
+      return;
+    }
+    var item = ITEMS[st.at], cur = st.items[st.at];
+    bar.innerHTML = CFG.noun + " <b>" + (st.at + 1) + "</b> of " + ITEMS.length;
+    sync(item, cur);
+    var last = st.at === ITEMS.length - 1;
+    var cards = cur.spans.map(function (s, i) { return card(item, cur, s, i); }).join("");
+    var canReset = !(HOOKS.reviewing && HOOKS.reviewing(cur));
+    var resetRow = canReset
+      ? '<div class="resetrow"><button type="button" class="choice small" id="resetItem">'
+        + "Start this item over</button></div>"
+      : "";
+    var main = HOOKS.mainButton(cur, last);
+    var prevBtn = '<button type="button" class="ghost" id="prev"'
+      + (st.at === 0 ? " hidden" : "") + ">&larr; Previous</button>";
+    root.innerHTML =
+      '<div class="panes">'
+      + '<div class="pane src"><p class="lab">Source &mdash; the ground truth</p>'
+      + '<div class="doc">' + esc(item.source) + "</div></div>"
+      + '<div><div class="pane"><p class="lab">Target text &mdash; marked statements '
+      + 'highlighted; click one to jump to it</p><div class="doc" id="tgt">'
+      + markup(item, cur) + "</div></div>"
+      + '<div style="margin-top:18px">'
+      + (cur.note ? '<p class="notice">' + esc(cur.note) + "</p>" : "") + resetRow + cards
+      + "</div>"
+      + '<div class="pane" style="margin-top:4px">'
+      + '<label class="lab" for="rev">Revision <span class="opt">&mdash; written once for the '
+      + "whole summary, with every span correction applied</span></label>"
+      + '<textarea spellcheck="true" id="rev" class="rev">' + esc(cur.rev) + "</textarea>"
+      + '<div class="fielderr" id="rev_err">Required: write the revised summary.</div>'
+      + '<div class="autonote"><span id="revstate"></span>'
+      + '<button type="button" class="choice small" id="rebuild">Rebuild from my answers'
+      + "</button></div>"
+      + '<div class="revsecond"><p class="lab">Your edits, marked &mdash; each sentence you '
+      + "changed, as it now reads</p>"
+      + '<div class="edits" id="edits"></div>'
+      + '<label class="lab" for="gram">Revision after grammar fixes '
+      + '<span class="opt">&mdash; fix the grammar errors your edits introduced, without '
+      + "adding or changing any content</span></label>"
+      + '<div class="hlwrap"><div class="hl" id="gramhl" aria-hidden="true"></div>'
+      + '<textarea spellcheck="true" id="gram" class="rev">' + esc(cur.gram) + "</textarea></div>"
+      + '<div class="autonote"><span id="gramstate"></span>'
+      + '<button type="button" class="choice small" id="copyrev">Copy the revision above down'
+      + "</button></div>"
+      + '<div class="gramdiffwrap"><p class="lab">What your grammar fixes changed '
+      + '<span class="opt">&mdash; this box compared with the revision above: '
+      + '<del>removed</del> <ins>added</ins></span></p>'
+      + '<div class="edits" id="gramdiff">' + gramDiffHtml(cur) + "</div></div>"
+      + '<div id="gramokwrap"' + (hasEdits(item, cur) ? "" : " hidden") + ">"
+      + '<label class="gramok" for="gramok"><input type="checkbox" id="gramok"'
+      + (gramChecked(cur) ? " checked" : "") + "> I have checked the revision for grammar, "
+      + "and fixed in the box above the grammar errors my edits introduced.</label>"
+      + '<p class="soft" id="gramok_stale"' + (cur.gramOkStale ? "" : " hidden") + ">Your "
+      + "answers changed the revision after you ticked this, so please check it again.</p>"
+      + '<div class="fielderr" id="gramok_err">Please read your marked edits, fix the grammar '
+      + "errors they introduced, and tick this box.</div></div>"
+      + "</div></div>"
+      + '<div class="foot">'
+      + (main.onward ? "" : prevBtn)
+      + (main.label ? '<button type="button" class="cta" id="next">' + main.label + "</button>"
+                    : "")
+      + '<span class="saved" id="saved"></span>'
+      + '<span class="err" id="err"></span></div>'
+      + "</div></div>";
+    document.getElementById("below").innerHTML =
+      (HOOKS.below ? HOOKS.below(api, item, cur) : "")
+      + (main.onward ? '<div class="foot">' + prevBtn
+          + '<button type="button" class="cta" id="onward">' + main.onward + "</button></div>"
+        : "");
+    paintStates(item, cur);
+    fitAll();
+    window.scrollTo(0, keepY);
+  }
+
+  function fit(el) {
+    el.style.height = "auto";
+    el.style.height = (el.scrollHeight + 3) + "px";
+  }
+  function fitAll() {
+    root.querySelectorAll("textarea").forEach(function (t) { if (t.offsetParent) fit(t); });
+  }
+  window.addEventListener("resize", fitAll);
+
+  function loose(s) {
+    return String(s).toLowerCase().replace(/[‘’]/g, "'")
+      .replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
+  }
+
+  function nearest(text, needle, near) {
+    var hay = text.toLowerCase(), nd = needle.toLowerCase(), best = -1, at = -1;
+    while ((at = hay.indexOf(nd, at + 1)) !== -1) {
+      if (best === -1 || Math.abs(at - near) < Math.abs(best - near)) best = at;
+    }
+    return best;
+  }
+  function applyAdjust(item, cur, i) {
+    var s = cur.spans[i], v = s.adj.trim();
+    s.adjBad = false;
+    if (!v) { s.start = s.baseStart; s.end = s.baseEnd; return; }
+    var at = nearest(item.summary, v, s.baseStart), end = at + v.length;
+    var clash = at !== -1 && cur.spans.some(function (o, k) {
+      return k !== i && at < o.end && end > o.start;
+    });
+    if (at === -1 || clash) { s.adjBad = true; s.start = s.baseStart; s.end = s.baseEnd; return; }
+    s.start = at; s.end = end;
+  }
+
+  function curItem() { return ITEMS[st.at]; }
+  function curState() { return st.items[st.at]; }
+
+  root.addEventListener("click", function (e) {
+    if (st.at < 0 || st.finished) return;
+    var item = curItem(), cur = curState(), t = e.target.closest("button,mark.sp");
+    if (!t) return;
+    var d = t.dataset;
+    if (d.act) {
+      var s = cur.spans[+d.i];
+      s.act = s.act === d.act ? "" : d.act;
+      s.splitOpen = false;
+      cur.note = "";
+      save(); render();
+    } else if (d.adjust) {
+      var sa = cur.spans[+d.adjust], wasOpen = sa.adjOpen || !!sa.adj;
+      if (sa.adj) {
+        sa.adj = ""; applyAdjust(item, cur, +d.adjust);
+        cur.note = "The span adjustment was removed, so the mark is back on the original words.";
+      }
+      sa.adjOpen = !wasOpen;
+      save(); render();
+      var box = document.getElementById("f_adj" + d.adjust);
+      if (box) box.focus();
+    } else if (d.split) {
+      var ss = cur.spans[+d.split];
+      ss.splitOpen = !ss.splitOpen; save(); render();
+    } else if (d.cut) {
+      cut(item, cur, d.cut);
+    } else if (d.merge) {
+      merge(item, cur, +d.merge);
+    } else if (t.id === "rebuild") {
+      cur.revTouched = false; sync(item, cur); save(); render();
+    } else if (t.id === "copyrev") {
+      cur.gramTouched = false; sync(item, cur); save(); render();
+    } else if (t.id === "resetItem") {
+      askReset(item, cur);
+    } else if (t.id === "next") {
+      submitItem(item, cur);
+    } else if (t.id === "prev") {
+      goTo(st.at - 1);
+    } else if (t.matches("mark.sp")) {
+      var el = document.getElementById("card" + d.i);
+      if (el) {
+        el.scrollIntoView({behavior: "smooth", block: "center"});
+        el.classList.add("flash");
+        setTimeout(function () { el.classList.remove("flash"); }, 900);
+      }
+    }
+  });
+
+  document.getElementById("below").addEventListener("click", function (e) {
+    var t = e.target.closest("button");
+    if (!t) return;
+    if (t.id === "onward") advance();
+    else if (t.id === "prev") goTo(st.at - 1);
+  });
+
+  function cut(item, cur, spec) {
+    var p = spec.split(":"), i = +p[0], k = +p[1], s = cur.spans[i];
+    if (!k) { s.splitOpen = false; save(); render(); return; }
+    var w = wordsOf(spanText(item, s));
+    if (s.rep.trim() || s.attr.trim() || s.expl.trim()) {
+      cur.note = "What you had written for the whole statement was cleared, because each part "
+               + "needs its own answers. Only the choice and the question carried over.";
+    }
+    var A = blankSpan(s.sid + "a", s.start, s.start + w[k - 1][1]);
+    var B = blankSpan(s.sid + "b", s.start + w[k][0], s.end);
+    var keep = {sid: s.sid, from: s.from, parent: s.parent, baseStart: s.baseStart,
+                baseEnd: s.baseEnd, adj: s.adj};
+    [A, B].forEach(function (c) {
+      c.act = s.act; c.q = s.q; c.from = s.sid; c.parent = keep;
+    });
+    cur.spans.splice(i, 1, A, B);
+    save(); render();
+  }
+  function merge(item, cur, i) {
+    var a = cur.spans[i], z = cur.spans[i + 1], p = a.parent;
+    if (a.rep.trim() && z.rep.trim()) {
+      cur.note = "Both parts had an answer. The first was kept for the statement as a whole; "
+               + "check it still says what you mean.";
+    }
+    var m = blankSpan(p.sid, a.baseStart, z.baseEnd);
+    m.baseStart = p.baseStart; m.baseEnd = p.baseEnd; m.adj = p.adj;
+    m.from = p.from; m.parent = p.parent;
+    ["act", "q", "rep", "attr", "expl", "why"].forEach(function (f) {
+      var x = a[f], y = z[f];
+      m[f] = String(x).trim() ? x : y;
+    });
+    cur.spans.splice(i, 2, m);
+    save(); render();
+  }
+
+  root.addEventListener("focusin", function (e) {
+    if (st.at < 0 || st.finished) return;
+    fieldTick();
+    var el = e.target;
+    fieldNow = el.dataset.f || (el.id === "rev" || el.id === "gram" ? el.id : null);
+    fieldSince = fieldNow ? Date.now() : 0;
+  });
+  root.addEventListener("focusout", fieldStop);
+
+  root.addEventListener("input", function (e) {
+    if (st.at < 0 || st.finished || e.target.id === "gramok") return;
+    var t = e.target, item = curItem(), cur = curState();
+    if (cur.note) {
+      cur.note = "";
+      var n = root.querySelector(".notice");
+      if (n) n.remove();
+    }
+    if (t.dataset.f) {
+      var i = +t.dataset.i, f = t.dataset.f, s = cur.spans[i];
+      s[f] = t.value;
+      clearErr(t, f, i);
+      if (f === "adj") {
+        applyAdjust(item, cur, i);
+        document.getElementById("tgt").innerHTML = markup(item, cur);
+        document.getElementById("text" + i).innerHTML = "&ldquo;" + esc(spanText(item, s))
+          + "&rdquo;";
+        var ae = root.querySelector('[data-e="adj"][data-i="' + i + '"]');
+        if (ae) ae.classList.toggle("on", s.adjBad);
+        t.classList.toggle("needs", s.adjBad);
+      }
+      if (t.tagName === "TEXTAREA") fit(t);
+      if (f === "rep" || f === "adj") pushRevision(item, cur);
+    } else if (t.id === "rev") {
+      cur.rev = t.value; cur.revTouched = true; cur.revBase = assemble(item, cur);
+      if (!cur.gramTouched) {
+        cur.gram = cur.rev;
+        var g = document.getElementById("gram");
+        g.value = cur.gram; fit(g);
+      }
+      document.getElementById("rev_err").classList.remove("on");
+      t.classList.remove("needs");
+      fit(t);
+    } else if (t.id === "gram") {
+      cur.gram = t.value; cur.gramTouched = true; cur.gramBase = cur.rev;
+      fit(t);
+    }
+    paintStates(item, cur);
+    save();
+  });
+  function pushRevision(item, cur) {
+    sync(item, cur);
+    var r = document.getElementById("rev"), g = document.getElementById("gram");
+    if (!cur.revTouched) { r.value = cur.rev; fit(r); }
+    if (!cur.gramTouched) { g.value = cur.gram; fit(g); }
+  }
+  root.addEventListener("change", function (e) {
+    if (st.at < 0 || st.finished || e.target.id !== "gramok") return;
+    var cur = curState();
+    cur.gramOk = e.target.checked; cur.gramOkRev = cur.rev; cur.gramOkStale = false;
+    var box = document.querySelector("label.gramok");
+    if (box) box.classList.remove("needs");
+    document.getElementById("gramok_err").classList.remove("on");
+    var why = document.getElementById("gramok_stale");
+    if (why) why.hidden = true;
+    save();
+  });
+  function pasteOrigin(item, cur, text) {
+    var t = loose(text);
+    if (!t) return "empty";
+    if (loose(item.source).indexOf(t) !== -1) return "source";
+    if (loose(item.summary).indexOf(t) !== -1) return "summary";
+    var own = [cur.rev, cur.gram];
+    cur.spans.forEach(function (s) { own.push(s.q, s.rep, s.attr, s.expl, s.why, s.adj); });
+    if (own.some(function (v) { return v && loose(v).indexOf(t) !== -1; })) return "own";
+    return "outside";
+  }
+  root.addEventListener("paste", function (e) {
+    if (st.at < 0 || st.finished) return;
+    var cur = curState(), f = e.target.dataset.f || e.target.id;
+    if (!f) return;
+    var text = "";
+    try { text = (e.clipboardData || window.clipboardData).getData("text") || ""; } catch (x) {}
+    var from = pasteOrigin(curItem(), cur, text);
+    cur.pastes[f] = (cur.pastes[f] || 0) + 1;
+    cur.pasteFrom[f] = cur.pasteFrom[f] || {};
+    cur.pasteFrom[f][from] = (cur.pasteFrom[f][from] || 0) + 1;
+    if (from === "outside") cur.pasteOutside += text.length;
+    save();
+  });
+  root.addEventListener("keydown", function (e) {
+    if (st.at < 0 || st.finished) return;
+    if (e.target.matches("input,textarea")) curState().keys += 1;
+  });
+
+  function ctl(f, i) { return document.getElementById("f_" + f + i); }
+  function clearErr(el, f, i) {
+    el.classList.remove("needs");
+    var m = root.querySelector('[data-e="' + f + '"][data-i="' + i + '"]');
+    if (m) m.classList.remove("on");
+  }
+  function flag(f, i, list, message) {
+    var el = ctl(f, i), m = root.querySelector('[data-e="' + f + '"][data-i="' + i + '"]');
+    if (el) { el.classList.add("needs"); list.push(el); }
+    if (m) {
+      if (message) m.textContent = message;
+      m.classList.add("on");
+    }
+  }
+  function isQuote(needle, hay) {
+    var h = loose(hay);
+    var parts = String(needle).split(/\s*(?:\.\.\.|…)\s*/).map(loose).filter(function (p) { return p.length > 0; });
+    if (!parts.length) return false;
+    return parts.every(function (p) { return h.indexOf(p) !== -1; });
+  }
+  function validate(item, cur) {
+    root.querySelectorAll(".needs").forEach(function (x) { x.classList.remove("needs"); });
+    root.querySelectorAll(".fielderr.on").forEach(function (x) { x.classList.remove("on"); });
+    var bad = [];
+    cur.spans.forEach(function (s, i) {
+      if (s.adj.trim() && s.adjBad) flag("adj", i, bad);
+      if (!s.act) {
+        var m = root.querySelector('[data-e="act"][data-i="' + i + '"]');
+        if (m) m.classList.add("on");
+        var row = root.querySelector('[data-group="act' + i + '"]');
+        if (row) bad.push(row);
+        return;
+      }
+      if (s.act === "not") {
+        if (!s.why.trim()) flag("why", i, bad);
+        return;
+      }
+      if (s.act === "replace") {
+        if (!s.q.trim()) flag("q", i, bad);
+        if (!s.rep.trim()) flag("rep", i, bad);
+        if (!s.attr.trim()) {
+          flag("attr", i, bad, "Required: copy the exact sentence or phrase from the source, "
+                             + "verbatim.");
+        } else if (!isQuote(s.attr, item.source)) {
+          flag("attr", i, bad, "The text you entered does not appear in the source like this. "
+                             + "Please copy it from the source word for word.");
+        }
+      } else if (!s.expl.trim()) {
+        flag("expl", i, bad);
+      }
+    });
+    if (!cur.rev.trim()) {
+      document.getElementById("rev").classList.add("needs");
+      document.getElementById("rev_err").classList.add("on");
+      bad.push(document.getElementById("rev"));
+    }
+    if (hasEdits(item, cur) && !gramChecked(cur)) {
+      var box = document.querySelector("label.gramok");
+      if (box) { box.classList.add("needs"); bad.push(box); }
+      document.getElementById("gramok_err").classList.add("on");
+    }
+    return bad;
+  }
+  function submitItem(item, cur) {
+    var bad = validate(item, cur), err = document.getElementById("err");
+    if (bad.length) {
+      err.textContent = "Some required fields are empty or need fixing. They are marked in red.";
+      bad[0].scrollIntoView({behavior: "smooth", block: "center"});
+      return;
+    }
+    err.textContent = "";
+    var text = finalText(cur), warn = grammarWarnings(item.summary, text);
+    var rw = rewriteWarning(item, cur);
+    if (rw) warn.push(rw);
+    if (warn.length && cur.warnedFor !== text) { showWarnings(item, cur, warn, text); return; }
+    showGate(item, cur);
+  }
+
+  function showWarnings(item, cur, warn, text) {
+    fieldStop();
+    warn.forEach(function (w) {
+      if (cur.warnKinds.indexOf(w.k) === -1) cur.warnKinds.push(w.k);
+    });
+    save();
+    var bg = document.createElement("div");
+    bg.className = "modalbg";
+    bg.innerHTML = '<div class="modal" id="gramwarn"><h2>Check these spots in your revision</h2>'
+      + '<p class="sub">Edits often break the sentence around them, and repairs sometimes '
+      + "change more than grammar. Each spot below has a pattern that usually means one of "
+      + "these. If you have checked it and it is right, you can continue.</p>"
+      + '<ul class="warnlist">' + warn.map(function (w) {
+        return "<li><b>" + w.say.charAt(0).toUpperCase() + w.say.slice(1) + "</b>"
+          + w.spots.map(function (s) { return '<span class="spot">' + s + "</span>"; }).join("")
+          + "</li>";
+      }).join("") + "</ul>"
+      + '<div class="row"><button type="button" class="choice" id="warnfix">Let me fix it</button>'
+      + '<button type="button" class="choice" id="warnok">It reads correctly &mdash; continue'
+      + "</button></div></div>";
+    document.body.appendChild(bg);
+    document.getElementById("warnfix").addEventListener("click", function () {
+      cur.warnOverride = false; save(); bg.remove();
+      var g = document.getElementById("gram");
+      if (g) { g.scrollIntoView({behavior: "smooth", block: "center"}); g.focus(); }
+    });
+    document.getElementById("warnok").addEventListener("click", function () {
+      cur.warnedFor = text; cur.warnOverride = true; save(); bg.remove();
+      showGate(item, cur);
+    });
+  }
+
+  function showGate(item, cur) {
+    fieldStop();
+    var ops = wordDiff(item.summary, finalText(cur));
+    var changed = diffChanged(ops);
+    var bg = document.createElement("div");
+    bg.className = "modalbg";
+    bg.innerHTML = changed
+      ? '<div class="modal"><h2>Before you continue</h2>'
+        + '<p class="lab">What you changed</p>'
+        + '<div class="diff">' + diffHtml(ops) + "</div>"
+        + '<p class="sub">Read your revision against the marked statements once more.</p>'
+        + '<p style="font-weight:600;margin:0 0 10px">Did you lose any salvageable '
+        + "faithful information?</p>"
+        + '<div class="row"><button type="button" class="choice" id="lostno">'
+        + "No &mdash; everything the statement got right is still there</button>"
+        + '<button type="button" class="choice" id="lostyes">Yes &mdash; let me fix it'
+        + "</button></div></div>"
+      : '<div class="modal"><h2>You are submitting the text unchanged</h2>'
+        + '<p class="sub">Your answers leave this summary exactly as it arrived, word for '
+        + "word. That is the right answer when every marked statement is faithful to the "
+        + "source &mdash; and the wrong one if any of them is not.</p>"
+        + '<div class="row"><button type="button" class="choice" id="lostno">'
+        + "That is my answer &mdash; continue</button>"
+        + '<button type="button" class="choice" id="lostyes">Let me look again'
+        + "</button></div></div>";
+    document.body.appendChild(bg);
+    document.getElementById("lostyes").addEventListener("click", function () {
+      cur.lost = "yes"; save(); bg.remove();
+    });
+    document.getElementById("lostno").addEventListener("click", function () {
+      cur.lost = changed ? "no" : "unchanged";
+      cur.done = true;
+      tick(); helpTick("procedure"); helpTick("guidelines");
+      save(); bg.remove();
+      HOOKS.passed(api, item, cur);
+    });
+  }
+
+  function askReset(item, cur) {
+    var bg = document.createElement("div");
+    bg.className = "modalbg";
+    bg.innerHTML = '<div class="modal" id="resetmodal"><h2>Start this item over?</h2>'
+      + '<p class="sub">This clears everything you have entered on this item: the operation '
+      + "chosen for each marked statement, span adjustments and splits, questions, replacements, "
+      + "attributions and explanations, and both revision boxes. The marked statements go back "
+      + "to how they first appeared. Your other items are not affected.</p>"
+      + '<div class="row"><button type="button" class="choice" id="resetYes">Clear this item '
+      + 'and start again</button><button type="button" class="choice" id="resetNo">Cancel'
+      + "</button></div></div>";
+    document.body.appendChild(bg);
+    document.getElementById("resetNo").addEventListener("click", function () { bg.remove(); });
+    document.getElementById("resetYes").addEventListener("click", function () {
+      bg.remove(); resetItem(item, cur);
+    });
+  }
+  function resetItem(item, cur) {
+    var f = freshItem(item);
+    ["spans", "rev", "revTouched", "revBase", "gram", "gramTouched", "gramBase", "lost", "done",
+     "gramOk", "gramOkRev", "gramOkStale", "warnKinds", "warnedFor", "warnOverride"]
+      .forEach(function (k) { cur[k] = f[k]; });
+    cur.resets = (cur.resets || 0) + 1;
+    cur.note = "Your answers on this item were cleared, and the marked statements are back as "
+      + "they first appeared.";
+    sync(item, cur); save(); render();
+    window.scrollTo({top: 0});
+  }
+
+  function goTo(k) {
+    if (st.items[st.at]) st.items[st.at].note = "";
+    tick(); fieldStop();
+    helpTick("procedure"); helpTick("guidelines");
+    st.at = k;
+    var cur = st.items[k];
+    if (cur) cur.visits += 1;
+    clockFor(cur);
+    save(); render();
+    window.scrollTo({top: 0});
+  }
+  function advance() {
+    if (st.at < ITEMS.length - 1) { goTo(st.at + 1); return; }
+    finish();
+  }
+  function finish() {
+    tick(); clockAdd = null; parked = null;
+    ["procedure", "guidelines"].forEach(function (k) {
+      if (HELP[k].open) closeAid(k);
+    });
+    st.finished = true;
+    save();
+    HOOKS.finish(api);
+    closing();
+  }
+  function closing() {
+    document.getElementById("count").innerHTML = CFG.doneCount;
+    document.getElementById("fill").style.width = "100%";
+    ["task-h1", "task-intro", "llm-note", "nopid", "procbtn", "glbtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.hidden = true;
+    });
+    root.innerHTML = HOOKS.closing(api);
+    document.getElementById("below").innerHTML = "";
+    window.scrollTo({top: 0});
+    if (HOOKS.afterClosing) HOOKS.afterClosing(api);
+  }
+
+  function confirmSend(body, ms) {
+    return new Promise(function (res) {
+      var fin = false, timer = setTimeout(function () { end(false); }, ms);
+      function end(v) { if (!fin) { fin = true; clearTimeout(timer); res(v); } }
+      if (!CFG.endpoint) { end(true); return; }
+      try {
+        fetch(CFG.endpoint, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
+                             body: body})
+          .then(function (r) { return r.json(); })
+          .then(function (j) { end(!!(j && j.ok)); }, function () { end(false); });
+      } catch (e) { end(false); }
+    });
+  }
+  function capText(v, n) {
+    return (n && typeof v === "string" && v.length > n) ? v.slice(0, n) + "\u2026[cut]" : v;
+  }
+  function slimLog(a, cap) {
+    var spans = (a.spans || []).map(function (s) {
+      if (!cap) return s;
+      var o = {};
+      for (var k in s) o[k] = capText(s[k], cap);
+      return o;
+    });
+    return {item: a.item, answer_ms: a.answer_ms, away_ms: a.away_ms, idle_ms: a.idle_ms,
+            visits: a.visits, revision: capText(a.revision, cap && 4 * cap),
+            revision_grammar: capText(a.revision_grammar, cap && 4 * cap),
+            grammar_edited: a.grammar_edited, submitted_at: a.submitted_at,
+            changed_after_solution: a.changed_after_solution, spans: spans};
+  }
+  function fitRecord(obj, limit) {
+    var s = JSON.stringify(obj);
+    if (s.length <= limit || !obj.answers) return s;
+    var full = obj.answers, caps = [0, 1500, 300, 80];
+    for (var i = 0; i < caps.length; i++) {
+      var cap = caps[i];
+      obj.answers = full.map(function (a) { return slimLog(a, cap); });
+      obj.slimmed = cap ? "text cut to " + cap : true;
+      s = JSON.stringify(obj);
+      if (s.length <= limit) break;
+    }
+    return s;
+  }
+  var gateFails = 0, gateBusy = false;
+  function gatePaint(html) {
+    var g = document.getElementById("gate");
+    if (g) g.innerHTML = html;
+  }
+  function gate(bodyFn, onwardHtml) {
+    if (!document.getElementById("gate")) return;
+    if (st.confirmed) { gatePaint(onwardHtml); return; }
+    gatePaint('<p class="sub">Saving your answers&hellip;</p>');
+    if (gateBusy) return;
+    gateBusy = true;
+    var body = bodyFn();
+    confirmSend(body, 20000).then(function (ok) {
+      gateBusy = false;
+      if (ok) { st.confirmed = true; save(); gatePaint(onwardHtml); return; }
+      gateFails++;
+      send(body);                       // one more try, as a beacon
+      gatePaint('<div class="savefail"><p><b>Your answers have not been saved yet.</b> Our '
+        + "server did not confirm them. This is often caused by an ad blocker or privacy "
+        + "extension: please pause it for this page and press Try again.</p>"
+        + '<button type="button" class="cta" id="gateRetry">Try again</button>'
+        + (gateFails < 2 ? "" : "<p>If it still fails, please send us a message on Prolific "
+           + "saying so, and continue below. Your answers are kept in this browser, so do not "
+           + "clear its data: we may ask you to open this page again to send them.</p>"
+           + onwardHtml)
+        + "</div>");
+      var b = document.getElementById("gateRetry");
+      if (b) b.addEventListener("click", function () { gate(bodyFn, onwardHtml); });
+    });
+  }
+
+  function withIds(url) {
+    try {
+      var u = new URL(url, location.href);
+      if (PRO.pid) u.searchParams.set("PROLIFIC_PID", PRO.pid);
+      if (PRO.study) u.searchParams.set("STUDY_ID", PRO.study);
+      if (PRO.session) u.searchParams.set("SESSION_ID", PRO.session);
+      return u.toString();
+    } catch (e) { return url; }
+  }
+  window.nextHref = function () { return withIds(CFG.nextPage); };   // test_chain.py reads this
+
+  function send(body) {
+    try {
+      if (navigator.sendBeacon
+          && navigator.sendBeacon(CFG.endpoint,
+                                  new Blob([body], {type: "text/plain;charset=utf-8"}))) return;
+    } catch (e) {}
+    try {
+      fetch(CFG.endpoint, {method: "POST", keepalive: true, mode: "no-cors",
+        headers: {"Content-Type": "text/plain;charset=utf-8"}, body: body});
+    } catch (e) {}
+  }
+
+  function spanRecord(item, s) {
+    var o = {sid: s.sid, text: spanText(item, s), start: s.start, end: s.end,
+             marked: item.summary.slice(s.baseStart, s.baseEnd), adj: s.adj.trim(),
+             split_from: s.from || null, act: s.act};
+    if (s.act === "not") { o.why = s.why; return o; }
+    if (s.act === "replace") {
+      o.q = s.q; o.rep = s.rep; o.attr = s.attr;
+      o.attr_verbatim = isQuote(s.attr, item.source);
+    } else if (s.act === "delete") {
+      o.expl = s.expl;
+    }
+    return o;
+  }
+
+  function logOf(item, cur) {
+    return {
+      item: cur.id, answer_ms: Math.round(cur.ms), visits: cur.visits, lost_check: cur.lost,
+      pastes: cur.pastes, paste_from: cur.pasteFrom, paste_outside_chars: cur.pasteOutside,
+      keys: cur.keys, away_ms: Math.round(cur.awayMs), away_n: cur.awayN,
+      idle_ms: Math.round(cur.idleMs || 0), idle_n: cur.idleN || 0,
+      revision: cur.rev, revision_grammar: cur.gram, rev_hand_edited: cur.revTouched,
+      grammar_edited: cur.gram.trim() !== cur.rev.trim(),
+      grammar_checked: hasEdits(item, cur) ? gramChecked(cur) : null,
+      grammar_warnings: cur.warnKinds, grammar_warning_overridden: cur.warnOverride,
+      help: cur.help, field_ms: fieldTimes(cur), resets: cur.resets || 0,
+      spans: cur.spans.map(function (s) { return spanRecord(item, s); })
+    };
+  }
+
+  addEventListener("pagehide", function () {
+    tick(); fieldTick(); helpTick("procedure"); helpTick("guidelines"); save();
+    if (!stale && !st.finished && HOOKS.partial) HOOKS.partial(api);
+  });
+
+  var proc = document.getElementById("procpanel"), procBtn = document.getElementById("procbtn");
+  var glm = document.getElementById("glmodal"), glBtn = document.getElementById("glbtn");
+  var glf = document.getElementById("glframe"), glScroll = 0;
+
+  function syncFrameTheme() {
+    try {
+      var de = glf.contentDocument.documentElement;
+      var dark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (dark) de.setAttribute("data-theme", "dark"); else de.removeAttribute("data-theme");
+    } catch (e) {}
+  }
+  function closeAid(k) {
+    if (!HELP[k].open) return;
+    helpClose(k);
+    if (k === "procedure") {
+      proc.hidden = true; procBtn.setAttribute("aria-expanded", "false");
+      document.body.classList.remove("procopen"); fitAll();
+    } else {
+      try { glScroll = glf.contentWindow.scrollY; } catch (e) {}
+      glm.hidden = true; glBtn.setAttribute("aria-expanded", "false"); glBtn.focus();
+    }
+  }
+  procBtn.addEventListener("click", function () {
+    if (HELP.procedure.open) { closeAid("procedure"); return; }
+    proc.hidden = false; procBtn.setAttribute("aria-expanded", "true");
+    document.body.classList.add("procopen"); fitAll();
+    helpOpen("procedure");
+  });
+  document.getElementById("procclose").addEventListener("click", function () {
+    closeAid("procedure");
+  });
+  glBtn.addEventListener("click", function () {
+    if (!glf.getAttribute("src")) {
+      glf.addEventListener("load", syncFrameTheme);
+      glf.addEventListener("load", function () {
+        try { watchActivity(glf.contentDocument); } catch (e) {}
+      });
+      glf.setAttribute("src", CFG.guidelines + "?embed=1");
+    }
+    syncFrameTheme();
+    glm.hidden = false; glBtn.setAttribute("aria-expanded", "true");
+    if (glScroll) {
+      try { glf.contentWindow.scrollTo({top: glScroll, behavior: "instant"}); } catch (e) {}
+    }
+    helpOpen("guidelines");
+    document.getElementById("glclose").focus();
+  });
+  document.getElementById("glclose").addEventListener("click", function () {
+    closeAid("guidelines");
+  });
+  glm.addEventListener("click", function (e) { if (e.target === glm) closeAid("guidelines"); });
+  addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (HELP.guidelines.open) closeAid("guidelines");
+    else if (HELP.procedure.open) closeAid("procedure");
+  });
+  addEventListener("message", function (e) {
+    if (e.origin === location.origin && e.data === "gl-close") closeAid("guidelines");
+  });
+
+  var tb = document.getElementById("theme");
+  function paintTheme() {
+    var d = document.documentElement.getAttribute("data-theme") === "dark";
+    tb.textContent = d ? "☀ Light" : "☾ Dark";
+  }
+  tb.addEventListener("click", function () {
+    var d = document.documentElement.getAttribute("data-theme") === "dark";
+    if (d) document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", "dark");
+    try { localStorage.setItem("gl-theme", d ? "light" : "dark"); } catch (e) {}
+    paintTheme(); syncFrameTheme();
+  });
+  paintTheme();
+
+  var api = {st: st, PRO: PRO, esc: esc, save: save, render: render, advance: advance,
+             send: send, withIds: withIds, wordDiff: wordDiff, diffHtml: diffHtml,
+             spanRecord: spanRecord, spanText: spanText, finalText: finalText,
+             fieldTimes: fieldTimes, logOf: logOf, grammarWarnings: grammarWarnings,
+             editedSentences: editedSentences, seamRanges: seamRanges,
+             confirmSend: confirmSend, gate: gate, fitRecord: fitRecord,
+             startReview: function (cur) { clockFor(cur); }};
+  window.toolApi = api;     // test_tool.py drives the diff through this
+
+  if (!PRO.pid) {
+    var w = document.getElementById("nopid");
+    if (w) w.hidden = false;
+  }
+  if (!st.finished) {
+    var c0 = st.items[st.at];
+    if (c0) c0.visits += 1;
+    clockFor(c0);
+  }
+  render();
+})();
+
+</script>
+</body>
+</html>

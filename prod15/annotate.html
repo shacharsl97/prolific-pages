@@ -910,7 +910,8 @@ window.TOOL_HOOKS = {
           "Required for a replace: please enter the words that replace the span.",
           "input")
         + field(i, "attr", s.attr, "Source attribution (copied verbatim from the source)",
-          "the exact sentence or phrase in the source that your answer comes from or is implied by",
+          "the exact sentence or phrase in the source that your answer comes from or is implied by; "
+          + "if two separate parts of the source support it, copy both and join them with three dots (...)",
           "Required: copy the exact sentence or phrase from the source, verbatim.");
     } else if (s.act === "delete") {
       h += field(i, "expl", s.expl, "Explanation", "which questions did you consider that the "
@@ -1315,7 +1316,12 @@ window.TOOL_HOOKS = {
       m.classList.add("on");
     }
   }
-  function isQuote(needle, hay) { return loose(hay).indexOf(loose(needle)) !== -1; }
+  function isQuote(needle, hay) {
+    var h = loose(hay);
+    var parts = String(needle).split(/\s*(?:\.\.\.|…)\s*/).map(loose).filter(function (p) { return p.length > 0; });
+    if (!parts.length) return false;
+    return parts.every(function (p) { return h.indexOf(p) !== -1; });
+  }
   function validate(item, cur) {
     root.querySelectorAll(".needs").forEach(function (x) { x.classList.remove("needs"); });
     root.querySelectorAll(".fielderr.on").forEach(function (x) { x.classList.remove("on"); });
