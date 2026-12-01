@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minimal factual revision - feedback on your last round</title>
+<script>try{if(localStorage.getItem("gl-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fbfaf8;--panel:#ffffff;--ink:#f4f2ee;--line:#e2ded7;--text:#1c1b19;
+      --dim:#6a6660;--accent:#1f4e79;--on-accent:#ffffff;--mark:#fde9a8;--mark-line:#e0c25a;
+      --ok:#2f6b45;--ok-bg:#eaf4ee;--part:#8a5a00;--part-bg:#fbf1dc;--bad:#9b2c2c;--bad-bg:#fbeaea;
+      --del:#9b2c2c;--del-bg:#fbeaea;--ins:#2f6b45;--ins-bg:#e3f2e8;color-scheme:light}
+:root[data-theme="dark"]{--bg:#15171a;--panel:#1c1f23;--ink:#22262b;--line:#2e3237;
+      --text:#e8e6e2;--dim:#9a968f;--accent:#7fb2e0;--on-accent:#10243a;--mark:#4a3f16;
+      --mark-line:#8a7322;--ok:#7fc79b;--ok-bg:#18261e;--part:#e0b25c;--part-bg:#2a2214;
+      --bad:#e88b8b;--bad-bg:#2c1a1a;--del:#e88b8b;--del-bg:#2c1a1a;--ins:#7fc79b;
+      --ins-bg:#16271d;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;
+     line-height:1.6;padding:0 0 90px}
+.wrap{max-width:800px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);padding:12px 0}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600}
+h2{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600;margin-bottom:8px}
+h3{font-family:'Newsreader',Georgia,serif;font-size:18px;font-weight:600}
+.sub,.dim{color:var(--dim)}
+.sub{font-size:12px}
+.spacer{flex:1}
+.barbtn{font:inherit;font-size:12.5px;border:1px solid var(--line);background:transparent;
+        color:var(--text);border-radius:999px;padding:5px 13px;cursor:pointer}
+.box,.card,.q{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+              padding:18px 20px;margin:16px 0}
+.box p,.card p,.q p{font-size:14.5px;margin-bottom:8px}
+.box ol,.box ul,.card ol,.card ul{margin:4px 0 8px 22px;font-size:14.5px}
+.box li,.card li{margin-bottom:6px}
+.btn{background:var(--accent);border:1px solid var(--accent);color:var(--on-accent);
+     border-radius:7px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;
+     text-decoration:none;display:inline-block;font-family:inherit}
+.hidden{display:none}
+
+.chead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;
+       margin-bottom:6px}
+.topic{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:13.5px;font-weight:400;
+       color:var(--dim)}
+.verdict{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;
+         border:1px solid currentColor;white-space:nowrap}
+.verdict.ok{color:var(--ok);background:var(--ok-bg)}
+.verdict.part{color:var(--part);background:var(--part-bg)}
+.verdict.bad{color:var(--bad);background:var(--bad-bg)}
+.tally{line-height:2.1}
+.tally a{color:var(--accent)}
+.lbl{font-size:11px !important;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);
+     font-weight:600;margin:16px 0 5px !important}
+.summary{font-family:'Newsreader',Georgia,serif;font-size:16.5px !important;line-height:1.65}
+mark{background:var(--mark);color:inherit;box-shadow:0 0 0 1px var(--mark-line);border-radius:2px}
+details.src{margin:6px 0 0;font-size:13.5px}
+details.src summary{cursor:pointer;color:var(--accent);font-size:13px}
+details.src p{background:var(--ink);border:1px solid var(--line);border-radius:8px;
+              padding:10px 12px;margin-top:6px;font-size:13.5px !important;white-space:pre-wrap}
+.ans{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:6px 0}
+.ah{font-size:14px}
+.act{font-weight:600}
+.fld{display:flex;gap:8px;font-size:13.5px;flex-wrap:wrap}
+.fld .k,.gram .k{color:var(--dim);min-width:92px;font-size:12px;text-transform:uppercase;
+                 letter-spacing:.04em;padding-top:2px}
+.diff{font-family:'Newsreader',Georgia,serif;font-size:16px !important;background:var(--ink);
+      border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+del{color:var(--del);background:var(--del-bg);text-decoration:line-through}
+ins{color:var(--ins);background:var(--ins-bg);text-decoration:none}
+.comment{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:14px 0 4px}
+.gram{display:flex;gap:8px;flex-wrap:wrap;background:var(--part-bg);border-radius:8px;
+      padding:8px 12px;margin:8px 0}
+.gram p{margin:0 !important}
+.why ol{margin-left:22px}
+#review{background:var(--part-bg);color:var(--part);font-size:13px;padding:6px 12px;
+        border-radius:8px;margin-top:14px}
+footer{margin:26px 0 0;text-align:center}
+@media (max-width:560px){.box,.card{padding:14px 14px}.fld .k{min-width:0}}
+
+.said{margin:12px 0 6px;padding:8px 12px;border-left:3px solid var(--line);background:var(--panel);
+      border-radius:0 6px 6px 0}
+.said p{margin:0;font-style:italic;color:var(--dim)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Minimal factual revision <span class="sub">&mdash; feedback on your last round</span></h1>
+  <span class="spacer"></span>
+  <button type="button" class="barbtn" id="theme"></button>
+</div></header>
+<main class="wrap">
+  <p id="review" hidden>Review view: this is the page as the annotator will see it.</p>
+  <section class="box"><p>Thank you for your work in the last batch. This page has our feedback on it: our replies to your comments and, where there are any, the items where we would have revised differently. Please read it before you start the ten new items.</p></section>
+  <section class="box" id="nopid"><p>This page was opened without a recognised Prolific ID.
+    If you came from Prolific, go back and use the study link there rather than a copied
+    address.</p></section>
+  
+<div class="who" data-who="a" data-h="62382e78688af4bf4f272d74011c06e3cdac1db4c7b7af5e50ad048654889a6d" hidden>
+  <section class="box"><h2>About your comments</h2><p>Thank you for your work on the last batch. Eight of your revisions are ones we accept, and two items have a point below; here are also our answers to your comments.</p><blockquote class="said"><p>I think a few more examples of information that is factually correct in the real world but isn't supported by the source would be useful. There were several examples in this batch where I recognised the information as being correct, but it still needed removing or replacing because the source didn't confirm it.</p></blockquote><p>Thank you. Examples of this case will come with the common-knowledge rule we are adding to the guidelines. Until then, the test stays the same: a detail that is correct in the real world stays only if the source supports it or it is common knowledge; otherwise it is replaced or deleted.</p><blockquote class="said"><p>One thing that might be useful is highlighting the differences between the original revision and the final grammar correction, making it a lot easier to spot if anything has accidentally been removed or changed.</p></blockquote><p>Thank you, that is a useful idea, and we will consider it for the tool.</p><blockquote class="said"><p>Sometimes it's difficult to judge whether an unsupported detail should simply be deleted or replaced with a less specific description that the source does support. The feedback from the previous batch was very helpful in understanding how much of the original information should be retained.</p></blockquote><p>The question loop decides it: if the source still answers a question the span answers, even a less specific one, replace the span with the source's answer; delete only when the only questions you can come up with are too vague or general to be considered the author's actual intent. Item b22-06 below is a case of this.</p><blockquote class="said"><p>I really appreciated receiving individual feedback from the previous batch, particularly the explanations of why you would have revised those few statements differently. It's nice to understand where improvements can be made rather than simply being told something is incorrect. I think it's a really worthwhile addition to the study. Thank you again, I'm still really enjoying these.</p></blockquote><p>Thank you, we're glad the explanations help, and glad you're enjoying the studies.</p></section>
+  <section class="box"><h2>Items to look at again</h2><p>The 2 items where we would have revised differently. Your other revisions are ones we accept.</p></section>
+  
+<section class="card" id="a-b22-03">
+  <div class="chead"><h3>Item 3 <span class="topic">&middot; Emma Watson will star as Belle…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary">Emma Watson will star as Belle in the <mark>live-action remake</mark> of Beauty and the Beast, alongside Dan Stevens as the Beast, Kevin Kline as Belle&#x27;s father Maurice, and <mark>Emma Thompson</mark> as Mrs. Potts. The film, directed by Bill Condon, will feature a talented cast including Luke Evans as Gaston, Josh Gad as LeFou, and will be released in US cinemas in March 2017.</p>
+  <details class="src"><summary>Show the source</summary><p>The star will play Mrs Potts, the housekeeper magically transformed into a teapot whom Dame Angela Lansbury voiced in the 1991 animated version of the film. Fellow Oscar-winner Kevin Kline has also signed on to play Maurice, the father of the &#x27;Beauty&#x27; character Belle. The film will be released in US cinemas on 17 March 2017.It was announced in January that Harry Potter star Emma Watson had been cast as Belle. It was subsequently confirmed that Downton Abbey&#x27;s Dan Stevens will play the Beast and that Luke Evans will co-star as the villainous Gaston. Josh Gad, who voiced Olaf the snowman in Disney&#x27;s animated hit Frozen, is also on board as Gaston&#x27;s sidekick LeFou. Bill Condon, director of Dreamgirls and the last two Twilight films, will direct the movie, which begins filming at Shepperton Studios in May.</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Not a hallucination</span> “live-action remake”</div><div class="fld"><span class="k">Reason</span><span>Although the source doesn&#x27;t specifically use the words &quot;live-action remake&quot;, it refers to the 1991 animated version and confirms the cast and filming of the new version. I think this can be reasonably be inferred from the source.</span></div></div><div class="ans"><div class="ah"><span class="act">Delete</span> “and Emma Thompson as Mrs. Potts” <span class="dim">(you adjusted it from “Emma Thompson”)</span></div><div class="fld"><span class="k">Explanation</span><span>The source refers to the actress playing Mrs Potts a &quot;the star&quot; but doesn&#x27;t actually name her. Although Emma Thompson did play the character, her name isn&#x27;t supported by the source provided.</span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff">Emma Watson will star as Belle in the live-action remake of Beauty and the Beast, alongside Dan Stevens as the Beast, Kevin Kline as Belle&#x27;s father <del>Maurice, and Emma Thompson as Mrs. Potts.</del> <ins>Maurice.</ins></p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff">Emma Watson will star as Belle in the live-action remake of Beauty and the Beast, alongside Dan Stevens as the Beast, Kevin Kline as Belle&#x27;s father Maurice, and <del>Emma Thompson</del> <ins>an Oscar winner</ins> as Mrs.</p><p class="diff">Emma Watson will star as Belle in the live-action remake of Beauty and the Beast, alongside Dan Stevens as the <del>Beast,</del> <ins>Beast and</ins> Kevin Kline as Belle&#x27;s father <del>Maurice, and Emma Thompson as Mrs. Potts.</del> <ins>Maurice.</ins></p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>Close. Removing the name is right: the source calls her only “The star”. Two small points. After deleting “and Emma Thompson as Mrs. Potts”, the list ends “Dan Stevens as the Beast, Kevin Kline as Belle's father Maurice”, so the grammar step would add “and” before “Kevin Kline”. And the source does describe who plays Mrs Potts (“The star will play Mrs Potts”, “Fellow Oscar-winner Kevin Kline has also signed on”), so replacing only the name, as in “and an Oscar winner as Mrs. Potts”, keeps that part of the cast.</p></div>
+</section>
+<section class="card" id="a-b22-06">
+  <div class="chead"><h3>Item 6 <span class="topic">&middot; Since September, the UAW has struck…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary">Since September, the UAW has struck against Ford, GM and Stellantis, seeking better pay and benefits, with walkouts across several states and rejected contract offers. <mark>Union president</mark> Shawn Fain is now spotlighting CEO pay, noting all three executives earn over $20 million—Mary Barra $29 million, Carlos Tavares $25 million, Jim Farley $21 million—and that executive compensation rose 40% since 2019 while workers&#x27; wages rose just 6%.</p>
+  <details class="src"><summary>Show the source</summary><p>UAW Targets CEO Pay During Strike
+Since September, the UAW has been striking against the big three Michigan car companies, Ford, GM, and Stellantis.
+The United Auto Workers are asking for better pay and more benefits.
+A number of workers have walked off the job across several states. Contracts have been offered and rejected. The president and former president have visited the striking workers.
+Now, the UAW has another target in their quest to win the media war.
+CEO pay.
+The car companies’ executives have huge compensation packages. Shawn Fawn, the UAW, said that their salaries have outpaced the workers’ wages.
+Fain took to YouTube to explain his point, “They’re absolutely rolling in the money. They’re competing for who gets the biggest executive compensation package.”
+According to Michigan Advance, the big three CEOs all made over $20 million. “General Motors CEO Mary Barra’s compensation is $29 million, the highest of the big three automakers, followed by Stellantis’ Carlo Tevares at $25 million and Ford’s Jim Farley at $21 million.”
+Fain has been bringing up the executive officers’ salaries because they have risen by 40% since 2019 when the last contract was done. However, the auto workers&#x27; wages have only risen 6% during the same period.
+Cindy Schipani, a business law professor at the University of Michigan explained how this hurts the companies during negotiations. “The union seems to be arguing an equity issue, especially in light of the sacrifices the workers needed to make in past negotiations,” she said. “Of course, the CEO’s job isn’t comparable to the job of the average worker, but I suspect the UAW may believe it has some leverage. If the company can afford to raise the salary of the top executive at roughly 40% over 4 years, why not also grant the rank and file similar increases.”</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Delete</span> “Union president”</div><div class="fld"><span class="k">Explanation</span><span>The source links Shawn Fain to the UAW but doesn&#x27;t specifically state that he is the union president. His exact position within the union isn&#x27;t confirmed.</span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff"><del>Union president</del> Shawn Fain is now spotlighting CEO pay, noting all three executives earn over $20 million—Mary Barra $29 million, Carlos Tavares $25 million, Jim Farley $21 million—and that executive compensation rose 40% since 2019 while workers&#x27; wages rose just 6%.</p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff"><del>Union president</del> <ins>The union&#x27;s</ins> Shawn Fain is now spotlighting CEO pay, noting all three executives earn over $20 million—Mary Barra $29 million, Carlos Tavares $25 million, Jim Farley $21 million—and that executive compensation rose 40% since 2019 while workers&#x27; wages rose just 6%.</p><p class="diff"><del>Union president</del> <ins>The UAW&#x27;s</ins> Shawn Fain is now spotlighting CEO pay, noting all three executives earn over $20 million—Mary Barra $29 million, Carlos Tavares $25 million, Jim Farley $21 million—and that executive compensation rose 40% since 2019 while workers&#x27; wages rose just 6%.</p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>Close. Only “president” is unsupported. The source does tie Fain to the union (“Shawn Fawn, the UAW, said that their salaries have outpaced the workers’ wages”), so replacing “Union president” with “The union's” keeps that part of the span.</p></div>
+</section>
+</div>
+  <div id="after" hidden>
+    <section class="box"><h2>Before you start</h2><p>The guidelines are linked from the top of the tool, as before. The task and the tool are the same as in the last batch.</p></section>
+    <footer><a class="btn" id="go" href="annotate.html">Continue to the ten new items</a></footer>
+  </div>
+</main>
+<script>var ENDPOINT = "https://script.google.com/macros/s/AKfycbwW1q-aBotpPdp28ihaqczpgxUK_xDIMX9TADWKoZivepqBMMGwh9Ww7RI81xf1X9d9KA/exec"; var VERSION = "prod-b26-feedback-v1"; var SALT = "prod-feedback:";</script>
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  var PRO = {pid: q.get("PROLIFIC_PID") || "", study: q.get("STUDY_ID") || "",
+             session: q.get("SESSION_ID") || ""};
+  var who = null, visibleMs = 0, since = document.hidden ? 0 : Date.now(), deepest = 0;
+  var opened = Date.now(), posted = false;
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { if (since) visibleMs += Date.now() - since; since = 0; }
+    else since = Date.now();
+  });
+  addEventListener("scroll", function () {
+    var h = document.documentElement.scrollHeight - innerHeight;
+    if (h > 0) deepest = Math.max(deepest, Math.round(100 * scrollY / h));
+  }, {passive: true});
+  function hex(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+      return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+  function show(label, review) {
+    who = label;
+    document.querySelectorAll(".who").forEach(function (el) {
+      el.hidden = el.getAttribute("data-who") !== label; });
+    document.getElementById("nopid").hidden = true;
+    document.getElementById("after").hidden = false;
+    if (review) document.getElementById("review").hidden = false;
+  }
+  var view = q.get("view");
+  if (view && document.querySelector('.who[data-who="' + view + '"]')) show(view, true);
+  else if (PRO.pid && window.crypto && crypto.subtle) {
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(SALT + PRO.pid)).then(function (d) {
+      var h = hex(d), el = document.querySelector('.who[data-h="' + h + '"]');
+      if (el) show(el.getAttribute("data-who"), false);
+    });
+  }
+  function withIds(url) {
+    var u = new URL(url, location.href);
+    if (PRO.pid) u.searchParams.set("PROLIFIC_PID", PRO.pid);
+    if (PRO.study) u.searchParams.set("STUDY_ID", PRO.study);
+    if (PRO.session) u.searchParams.set("SESSION_ID", PRO.session);
+    return u.toString();
+  }
+  var go = document.getElementById("go");
+  go.href = withIds("annotate.html");
+  function report(partial) {
+    if (posted || !PRO.pid || !ENDPOINT) return;
+    if (!partial) posted = true;
+    if (since) { visibleMs += Date.now() - since; since = document.hidden ? 0 : Date.now(); }
+    var body = JSON.stringify({tool: VERSION, stage: "prod_feedback", partial: !!partial,
+      prolific: PRO, prolific_pid: PRO.pid, study_id: PRO.study, session_id: PRO.session,
+      who: who, read_s: Math.round(visibleMs / 1000),
+      wall_s: Math.round((Date.now() - opened) / 1000), scrolled_pct: deepest,
+      submitted_at: new Date().toISOString()});
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT,
+          new Blob([body], {type: "text/plain;charset=utf-8"}))) return;
+      fetch(ENDPOINT, {method: "POST", keepalive: true, mode: "no-cors",
+        headers: {"Content-Type": "text/plain;charset=utf-8"}, body: body});
+    } catch (e) {}
+  }
+  go.addEventListener("click", function () { report(false); });
+  addEventListener("pagehide", function () { report(true); });
+  var themeBtn = document.getElementById("theme");
+  function paint() {
+    themeBtn.textContent = document.documentElement.getAttribute("data-theme") === "dark"
+      ? "\u2600 Light" : "\u263E Dark";
+  }
+  themeBtn.addEventListener("click", function () {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (dark) document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", "dark");
+    try { localStorage.setItem("gl-theme", dark ? "light" : "dark"); } catch (e) {}
+    paint();
+  });
+  paint();
+})();
+</script>
+</body>
+</html>
