@@ -122,6 +122,7 @@ input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .rev.handedit{border-color:var(--dis);background:var(--dis-bg)}
 .autonote .revwarn{color:var(--dis);font-weight:600}
 .revsecond{margin-top:18px}
+.gramdiffwrap{margin-top:12px}
 .edits{background:var(--raised);border:1px solid var(--rule);border-radius:6px;
   padding:10px 12px;margin:0 0 14px;font-size:15px;line-height:1.7}
 .editline{margin:0}
@@ -729,6 +730,13 @@ window.TOOL_HOOKS = {
     return String(a).replace(/\s+/g, " ").trim() === String(b).replace(/\s+/g, " ").trim();
   }
   function hasEdits(item, cur) { return !sameText(finalText(cur), item.summary); }
+  function gramDiffHtml(cur) {
+    if (sameText(cur.rev || "", cur.gram || "")) {
+      return '<p class="hint" style="margin:0">No grammar changes yet: this box is the same as the revision above.</p>';
+    }
+    return editedSentences(cur.rev || "", cur.gram || "")
+      .map(function (p) { return '<p class="editline">' + p + "</p>"; }).join("");
+  }
   function editsHtml(item, cur) {
     var parts = editedSentences(item.summary, finalText(cur));
     return parts.length
@@ -967,6 +975,8 @@ window.TOOL_HOOKS = {
     if (wrap) wrap.hidden = !hasEdits(item, cur);
     var ed = document.getElementById("edits");
     if (ed) ed.innerHTML = editsHtml(item, cur);
+    var gd = document.getElementById("gramdiff");
+    if (gd) gd.innerHTML = gramDiffHtml(cur);
     var hl = document.getElementById("gramhl");
     if (hl) hl.innerHTML = seamHtml(item.summary, cur.gram);
     var rv = document.getElementById("rev");
@@ -1033,6 +1043,10 @@ window.TOOL_HOOKS = {
       + '<div class="autonote"><span id="gramstate"></span>'
       + '<button type="button" class="choice small" id="copyrev">Copy the revision above down'
       + "</button></div>"
+      + '<div class="gramdiffwrap"><p class="lab">What your grammar fixes changed '
+      + '<span class="opt">&mdash; this box compared with the revision above: '
+      + '<del>removed</del> <ins>added</ins></span></p>'
+      + '<div class="edits" id="gramdiff">' + gramDiffHtml(cur) + "</div></div>"
       + '<div id="gramokwrap"' + (hasEdits(item, cur) ? "" : " hidden") + ">"
       + '<label class="gramok" for="gramok"><input type="checkbox" id="gramok"'
       + (gramChecked(cur) ? " checked" : "") + "> I have checked the revision for grammar, "
