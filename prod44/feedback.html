@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minimal factual revision - feedback on your last round</title>
+<script>try{if(localStorage.getItem("gl-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fbfaf8;--panel:#ffffff;--ink:#f4f2ee;--line:#e2ded7;--text:#1c1b19;
+      --dim:#6a6660;--accent:#1f4e79;--on-accent:#ffffff;--mark:#fde9a8;--mark-line:#e0c25a;
+      --ok:#2f6b45;--ok-bg:#eaf4ee;--part:#8a5a00;--part-bg:#fbf1dc;--bad:#9b2c2c;--bad-bg:#fbeaea;
+      --del:#9b2c2c;--del-bg:#fbeaea;--ins:#2f6b45;--ins-bg:#e3f2e8;color-scheme:light}
+:root[data-theme="dark"]{--bg:#15171a;--panel:#1c1f23;--ink:#22262b;--line:#2e3237;
+      --text:#e8e6e2;--dim:#9a968f;--accent:#7fb2e0;--on-accent:#10243a;--mark:#4a3f16;
+      --mark-line:#8a7322;--ok:#7fc79b;--ok-bg:#18261e;--part:#e0b25c;--part-bg:#2a2214;
+      --bad:#e88b8b;--bad-bg:#2c1a1a;--del:#e88b8b;--del-bg:#2c1a1a;--ins:#7fc79b;
+      --ins-bg:#16271d;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;
+     line-height:1.6;padding:0 0 90px}
+.wrap{max-width:800px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);padding:12px 0}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600}
+h2{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600;margin-bottom:8px}
+h3{font-family:'Newsreader',Georgia,serif;font-size:18px;font-weight:600}
+.sub,.dim{color:var(--dim)}
+.sub{font-size:12px}
+.spacer{flex:1}
+.barbtn{font:inherit;font-size:12.5px;border:1px solid var(--line);background:transparent;
+        color:var(--text);border-radius:999px;padding:5px 13px;cursor:pointer}
+.box,.card,.q{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+              padding:18px 20px;margin:16px 0}
+.box p,.card p,.q p{font-size:14.5px;margin-bottom:8px}
+.box ol,.box ul,.card ol,.card ul{margin:4px 0 8px 22px;font-size:14.5px}
+.box li,.card li{margin-bottom:6px}
+.btn{background:var(--accent);border:1px solid var(--accent);color:var(--on-accent);
+     border-radius:7px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;
+     text-decoration:none;display:inline-block;font-family:inherit}
+.hidden{display:none}
+
+.chead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;
+       margin-bottom:6px}
+.topic{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:13.5px;font-weight:400;
+       color:var(--dim)}
+.verdict{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;
+         border:1px solid currentColor;white-space:nowrap}
+.verdict.ok{color:var(--ok);background:var(--ok-bg)}
+.verdict.part{color:var(--part);background:var(--part-bg)}
+.verdict.bad{color:var(--bad);background:var(--bad-bg)}
+.tally{line-height:2.1}
+.tally a{color:var(--accent)}
+.lbl{font-size:11px !important;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);
+     font-weight:600;margin:16px 0 5px !important}
+.summary{font-family:'Newsreader',Georgia,serif;font-size:16.5px !important;line-height:1.65}
+mark{background:var(--mark);color:inherit;box-shadow:0 0 0 1px var(--mark-line);border-radius:2px}
+details.src{margin:6px 0 0;font-size:13.5px}
+details.src summary{cursor:pointer;color:var(--accent);font-size:13px}
+details.src p{background:var(--ink);border:1px solid var(--line);border-radius:8px;
+              padding:10px 12px;margin-top:6px;font-size:13.5px !important;white-space:pre-wrap}
+.ans{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:6px 0}
+.ah{font-size:14px}
+.act{font-weight:600}
+.fld{display:flex;gap:8px;font-size:13.5px;flex-wrap:wrap}
+.fld .k,.gram .k{color:var(--dim);min-width:92px;font-size:12px;text-transform:uppercase;
+                 letter-spacing:.04em;padding-top:2px}
+.diff{font-family:'Newsreader',Georgia,serif;font-size:16px !important;background:var(--ink);
+      border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+del{color:var(--del);background:var(--del-bg);text-decoration:line-through}
+ins{color:var(--ins);background:var(--ins-bg);text-decoration:none}
+.comment{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:14px 0 4px}
+.gram{display:flex;gap:8px;flex-wrap:wrap;background:var(--part-bg);border-radius:8px;
+      padding:8px 12px;margin:8px 0}
+.gram p{margin:0 !important}
+.why ol{margin-left:22px}
+#review{background:var(--part-bg);color:var(--part);font-size:13px;padding:6px 12px;
+        border-radius:8px;margin-top:14px}
+footer{margin:26px 0 0;text-align:center}
+@media (max-width:560px){.box,.card{padding:14px 14px}.fld .k{min-width:0}}
+
+.said{margin:12px 0 6px;padding:8px 12px;border-left:3px solid var(--line);background:var(--panel);
+      border-radius:0 6px 6px 0}
+.said p{margin:0;font-style:italic;color:var(--dim)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Minimal factual revision <span class="sub">&mdash; feedback on your last round</span></h1>
+  <span class="spacer"></span>
+  <button type="button" class="barbtn" id="theme"></button>
+</div></header>
+<main class="wrap">
+  <p id="review" hidden>Review view: this is the page as the annotator will see it.</p>
+  <section class="box"><p>Thank you for your work in the last batch. This page has our feedback on it and, where there are any, the items where we would have revised differently. Please read it before you start the ten new items.</p></section>
+  <section class="box" id="nopid"><p>This page was opened without a recognised Prolific ID.
+    If you came from Prolific, go back and use the study link there rather than a copied
+    address.</p></section>
+  
+<div class="who" data-who="h" data-h="bbaf200aff724cab02fac949183635cb4aa2420de529979d188fbdf6789877a3" hidden>
+  <section class="box"><h2>About your last round</h2><p>Thank you for your work on the last batch. Eight of your ten revisions are ones we accept as they are, and two items have small points below.</p></section>
+  <section class="box"><h2>Items to look at again</h2><p>The 2 items where we would have revised differently. Your other revisions are ones we accept.</p></section>
+  
+<section class="card" id="h-b39-09">
+  <div class="chead"><h3>Item 9 <span class="topic">&middot; Chinese police arrested over 133,000 people…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary">Chinese police arrested over 133,000 people and seized 43.3 tons of narcotics during a six-month anti-drug campaign, <mark>nearly doubling last year&#x27;s figures</mark>. The crackdown cost nine officers their lives. With online trafficking rising, authorities launched a new internet-focused campaign. <mark>The sweep also caught several celebrities</mark>, <mark>prompting</mark> the entertainment industry to pledge to fire artists involved in drugs.</p>
+  <details class="src"><summary>Show the source</summary><p>Chinese police have arrested more than 133,000 people and seized 43.3 tons of illegal narcotics during a six-month anti-drug campaign, the country&#x27;s Ministry of Public Security has announced. Authorities also handled 115,000 drug-related crimes -- such as robbery -- and 606,000 cases of drug use during the nationwide campaign to &quot;ban drugs in hundreds of cities,&quot; Liu Yuejin, Assistant Minister of Public Security, said Wednesday. The figures were nearly double the same period a year earlier, while the amount of narcotics seized was up by 44.9%, according to the ministry. Liu said drug trafficking groups have &quot;suffered a heavy blow&quot; and drug users have been &quot;forcefully regulated.&quot; However, the police also paid a price, Liu said, in quotes carried by the state-run Xinhua news agency. Nine police officers died and another 657 were wounded in the mission, with 76 severely wounded. The ministry rewarded 60 units and 100 people. Liu said China&#x27;s drug-related problems were still severe, with online drug trafficking an increasing problem. He said the ministry had launched a three-month online campaign starting in April targeting people engaged in drug-related Internet crimes. Over the past nine months, a string of movie and television stars, film directors and pop singers have been arrested and charged over drug related incidents, including Jaycee Chan, son of kung fu movie star Jackie Chan, who was convicted on a drug charge and sentenced to six months in prison by a Beijing court. In August last year, dozens of management agencies representing actors and singers signed an agreement with Beijing authorities banning drug use from the entertainment industry and pledging to sack any artists who broke the law.</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Replace</span> “nearly doubling last year&#x27;s figures”</div><div class="fld"><span class="k">Question</span><span>How did the campaign&#x27;s figures compare to the previous year?</span></div><div class="fld"><span class="k">Source sentence</span><span>Chinese police have arrested more than 133,000 people and seized 43.3 tons of illegal narcotics during a six-month anti-drug campaign, the country&#x27;s Ministry of Public Security has announced. ...The figures were nearly double the same period a year earlier, while the amount of narcotics seized was up by 44.9%, according to the ministry. </span></div></div><div class="ans"><div class="ah"><span class="act">Replace</span> “The sweep also caught several celebrities”</div><div class="fld"><span class="k">Question</span><span>What happened regarding celebrities and drug related incidents?</span></div><div class="fld"><span class="k">Source sentence</span><span>Over the past nine months, a string of movie and television stars, film directors and pop singers have been arrested and charged over drug related incidents, including Jaycee Chan, son of kung fu movie star Jackie Chan, who was convicted on a drug charge and sentenced to six months in prison by a Beijing court.</span></div></div><div class="ans"><div class="ah"><span class="act">Delete</span> “prompting”</div><div class="fld"><span class="k">Explanation</span><span>The source reports the celebrity arrests and the entertainment industry agencies&#x27; pledge separately without stating any casual link between them. So what prompted the entertainment industry&#x27;s pledge? can not be answered and must be deleted.</span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff">Chinese police arrested over 133,000 people and seized 43.3 tons of narcotics during a six-month anti-drug campaign, <ins>with arrests</ins> nearly <del>doubling last year&#x27;s figures.</del> <ins>double the same period a year earlier while the amount of narcotics seized was up by 44.9%.</ins></p><p class="diff"><ins>Over the past nine months, several celebrities have been arrested over drug-related incidents.</ins> The <del>sweep also caught several celebrities, prompting the</del> entertainment industry <del>to pledge</del> <ins>pledged</ins> to fire artists involved in drugs.</p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff">Chinese police arrested over 133,000 people and seized 43.3 tons of narcotics during a six-month anti-drug campaign, <del>nearly doubling last year&#x27;s figures.</del> <ins>with the amount of narcotics seized up by 44.9% on the same period a year earlier.</ins></p><p class="diff"><ins>Over the past nine months, several celebrities have been arrested over drug-related incidents.</ins> The <del>sweep also caught several celebrities, prompting the</del> entertainment industry <del>to pledge</del> <ins>pledged</ins> to fire artists involved in drugs.</p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>A small point on the first span. The source says “The figures were nearly double the same period a year earlier” right after the numbers of drug-related crimes and drug-use cases, so it does not say which figures doubled; “arrests nearly double” goes one step beyond it. The part on the narcotics seized is right, and your other two spans are revised well.</p></div>
+</section>
+<section class="card" id="h-b39-10">
+  <div class="chead"><h3>Item 10 <span class="topic">&middot; 978 migrants were rescued Friday in…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary">978 migrants were rescued Friday in the Mediterranean, <mark>30 miles off Libya, the Italian Coast Guard said</mark>. Over 10,000 arrived in Italy in early 2015, and at least 480 have died crossing this year, often due to bad weather and overcrowded smugglers&#x27; ships.</p>
+  <details class="src"><summary>Show the source</summary><p>Desperate migrants from Africa and the Middle East keep heading to Europe, with 978 rescued Friday in the Mediterranean Sea, the Italian Coast Guard said Saturday via Twitter. The migrants were picked up 30 miles off the coast of Libya, said European Parliament member Matteo Salvini, the leader of Italy&#x27;s far-right Northern League. In the first three months of 2015, Italy registered more than 10,000 migrants arriving, the International Organization for Migration said, and about 2,000 were rescued at sea during the first weekend of April in the Channel of Sicily. Most migrants recorded this year come from countries in West Africa as well as Somalia and Syria, the IMO said. They use Libya as a country of transit. At least 480 migrants have died while crossing the Mediterranean since the beginning of the year, often because of bad weather and overcrowded vessels used by smugglers, the IMO said. Sometimes the captains and crews abandon the ships, leaving passengers to fend for themselves. At this time last year, there were fewer than 50 deaths reported, the IMO said. Most of the migrants are asylum seekers, victims of trafficking or violence, unaccompanied children and pregnant women.</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Replace</span> “30 miles off Libya, the Italian Coast Guard said”</div><div class="fld"><span class="k">Question</span><span>Who reported the rescue of the 978 migrants and where were they picked up?</span></div><div class="fld"><span class="k">Source sentence</span><span>Desperate migrants from Africa and the Middle East keep heading to Europe, with 978 rescued Friday in the Mediterranean Sea, the Italian Coast Guard said Saturday via Twitter. The migrants were picked up 30 miles off the coast of Libya, said European Parliament member Matteo Salvini, the leader of Italy&#x27;s far-right Northern League.</span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff">978 migrants were rescued Friday in the Mediterranean, <del>30 miles off Libya,</del> the Italian Coast Guard said. <ins>Matteo Salvini said they were pick up 30 miles off Libya.</ins></p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff">978 migrants were rescued Friday in the Mediterranean, <del>30 miles off Libya,</del> the Italian Coast Guard said. <ins>Matteo Salvini said they were picked up 30 miles off Libya.</ins></p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>A small point: “they were pick up” should be “they were picked up”. The revision itself is right.</p></div>
+</section>
+</div>
+  <div id="after" hidden>
+    <section class="box"><h2>Before you start</h2><p>The guidelines are linked from the top of the tool, as before. The task is the same as in the last batch. Two small changes in the tool: when a span's adjustment box is open, you can now select the words in the target text instead of typing them, and the box fills with exactly those words; and the tool now warns when a deletion leaves empty quotation marks or brackets behind.</p></section>
+    <footer><a class="btn" id="go" href="annotate.html">Continue to the ten new items</a></footer>
+  </div>
+</main>
+<script>var ENDPOINT = "https://script.google.com/macros/s/AKfycbwW1q-aBotpPdp28ihaqczpgxUK_xDIMX9TADWKoZivepqBMMGwh9Ww7RI81xf1X9d9KA/exec"; var VERSION = "prod-b44-feedback-v1"; var SALT = "prod-feedback:";</script>
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  var PRO = {pid: q.get("PROLIFIC_PID") || "", study: q.get("STUDY_ID") || "",
+             session: q.get("SESSION_ID") || ""};
+  var who = null, visibleMs = 0, since = document.hidden ? 0 : Date.now(), deepest = 0;
+  var opened = Date.now(), posted = false;
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { if (since) visibleMs += Date.now() - since; since = 0; }
+    else since = Date.now();
+  });
+  addEventListener("scroll", function () {
+    var h = document.documentElement.scrollHeight - innerHeight;
+    if (h > 0) deepest = Math.max(deepest, Math.round(100 * scrollY / h));
+  }, {passive: true});
+  function hex(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+      return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+  function show(label, review) {
+    who = label;
+    document.querySelectorAll(".who").forEach(function (el) {
+      el.hidden = el.getAttribute("data-who") !== label; });
+    document.getElementById("nopid").hidden = true;
+    document.getElementById("after").hidden = false;
+    if (review) document.getElementById("review").hidden = false;
+  }
+  var view = q.get("view");
+  if (view && document.querySelector('.who[data-who="' + view + '"]')) show(view, true);
+  else if (PRO.pid && window.crypto && crypto.subtle) {
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(SALT + PRO.pid)).then(function (d) {
+      var h = hex(d), el = document.querySelector('.who[data-h="' + h + '"]');
+      if (el) show(el.getAttribute("data-who"), false);
+    });
+  }
+  function withIds(url) {
+    var u = new URL(url, location.href);
+    if (PRO.pid) u.searchParams.set("PROLIFIC_PID", PRO.pid);
+    if (PRO.study) u.searchParams.set("STUDY_ID", PRO.study);
+    if (PRO.session) u.searchParams.set("SESSION_ID", PRO.session);
+    return u.toString();
+  }
+  var go = document.getElementById("go");
+  go.href = withIds("annotate.html");
+  function report(partial) {
+    if (posted || !PRO.pid || !ENDPOINT) return;
+    if (!partial) posted = true;
+    if (since) { visibleMs += Date.now() - since; since = document.hidden ? 0 : Date.now(); }
+    var body = JSON.stringify({tool: VERSION, stage: "prod_feedback", partial: !!partial,
+      prolific: PRO, prolific_pid: PRO.pid, study_id: PRO.study, session_id: PRO.session,
+      who: who, read_s: Math.round(visibleMs / 1000),
+      wall_s: Math.round((Date.now() - opened) / 1000), scrolled_pct: deepest,
+      submitted_at: new Date().toISOString()});
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT,
+          new Blob([body], {type: "text/plain;charset=utf-8"}))) return;
+      fetch(ENDPOINT, {method: "POST", keepalive: true, mode: "no-cors",
+        headers: {"Content-Type": "text/plain;charset=utf-8"}, body: body});
+    } catch (e) {}
+  }
+  go.addEventListener("click", function () { report(false); });
+  addEventListener("pagehide", function () { report(true); });
+  var themeBtn = document.getElementById("theme");
+  function paint() {
+    themeBtn.textContent = document.documentElement.getAttribute("data-theme") === "dark"
+      ? "\u2600 Light" : "\u263E Dark";
+  }
+  themeBtn.addEventListener("click", function () {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (dark) document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", "dark");
+    try { localStorage.setItem("gl-theme", dark ? "light" : "dark"); } catch (e) {}
+    paint();
+  });
+  paint();
+})();
+</script>
+</body>
+</html>
