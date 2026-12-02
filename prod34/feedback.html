@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minimal factual revision - feedback on your last round</title>
+<script>try{if(localStorage.getItem("gl-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fbfaf8;--panel:#ffffff;--ink:#f4f2ee;--line:#e2ded7;--text:#1c1b19;
+      --dim:#6a6660;--accent:#1f4e79;--on-accent:#ffffff;--mark:#fde9a8;--mark-line:#e0c25a;
+      --ok:#2f6b45;--ok-bg:#eaf4ee;--part:#8a5a00;--part-bg:#fbf1dc;--bad:#9b2c2c;--bad-bg:#fbeaea;
+      --del:#9b2c2c;--del-bg:#fbeaea;--ins:#2f6b45;--ins-bg:#e3f2e8;color-scheme:light}
+:root[data-theme="dark"]{--bg:#15171a;--panel:#1c1f23;--ink:#22262b;--line:#2e3237;
+      --text:#e8e6e2;--dim:#9a968f;--accent:#7fb2e0;--on-accent:#10243a;--mark:#4a3f16;
+      --mark-line:#8a7322;--ok:#7fc79b;--ok-bg:#18261e;--part:#e0b25c;--part-bg:#2a2214;
+      --bad:#e88b8b;--bad-bg:#2c1a1a;--del:#e88b8b;--del-bg:#2c1a1a;--ins:#7fc79b;
+      --ins-bg:#16271d;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;
+     line-height:1.6;padding:0 0 90px}
+.wrap{max-width:800px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);padding:12px 0}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600}
+h2{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600;margin-bottom:8px}
+h3{font-family:'Newsreader',Georgia,serif;font-size:18px;font-weight:600}
+.sub,.dim{color:var(--dim)}
+.sub{font-size:12px}
+.spacer{flex:1}
+.barbtn{font:inherit;font-size:12.5px;border:1px solid var(--line);background:transparent;
+        color:var(--text);border-radius:999px;padding:5px 13px;cursor:pointer}
+.box,.card,.q{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+              padding:18px 20px;margin:16px 0}
+.box p,.card p,.q p{font-size:14.5px;margin-bottom:8px}
+.box ol,.box ul,.card ol,.card ul{margin:4px 0 8px 22px;font-size:14.5px}
+.box li,.card li{margin-bottom:6px}
+.btn{background:var(--accent);border:1px solid var(--accent);color:var(--on-accent);
+     border-radius:7px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;
+     text-decoration:none;display:inline-block;font-family:inherit}
+.hidden{display:none}
+
+.chead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;
+       margin-bottom:6px}
+.topic{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:13.5px;font-weight:400;
+       color:var(--dim)}
+.verdict{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;
+         border:1px solid currentColor;white-space:nowrap}
+.verdict.ok{color:var(--ok);background:var(--ok-bg)}
+.verdict.part{color:var(--part);background:var(--part-bg)}
+.verdict.bad{color:var(--bad);background:var(--bad-bg)}
+.tally{line-height:2.1}
+.tally a{color:var(--accent)}
+.lbl{font-size:11px !important;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);
+     font-weight:600;margin:16px 0 5px !important}
+.summary{font-family:'Newsreader',Georgia,serif;font-size:16.5px !important;line-height:1.65}
+mark{background:var(--mark);color:inherit;box-shadow:0 0 0 1px var(--mark-line);border-radius:2px}
+details.src{margin:6px 0 0;font-size:13.5px}
+details.src summary{cursor:pointer;color:var(--accent);font-size:13px}
+details.src p{background:var(--ink);border:1px solid var(--line);border-radius:8px;
+              padding:10px 12px;margin-top:6px;font-size:13.5px !important;white-space:pre-wrap}
+.ans{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:6px 0}
+.ah{font-size:14px}
+.act{font-weight:600}
+.fld{display:flex;gap:8px;font-size:13.5px;flex-wrap:wrap}
+.fld .k,.gram .k{color:var(--dim);min-width:92px;font-size:12px;text-transform:uppercase;
+                 letter-spacing:.04em;padding-top:2px}
+.diff{font-family:'Newsreader',Georgia,serif;font-size:16px !important;background:var(--ink);
+      border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+del{color:var(--del);background:var(--del-bg);text-decoration:line-through}
+ins{color:var(--ins);background:var(--ins-bg);text-decoration:none}
+.comment{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:14px 0 4px}
+.gram{display:flex;gap:8px;flex-wrap:wrap;background:var(--part-bg);border-radius:8px;
+      padding:8px 12px;margin:8px 0}
+.gram p{margin:0 !important}
+.why ol{margin-left:22px}
+#review{background:var(--part-bg);color:var(--part);font-size:13px;padding:6px 12px;
+        border-radius:8px;margin-top:14px}
+footer{margin:26px 0 0;text-align:center}
+@media (max-width:560px){.box,.card{padding:14px 14px}.fld .k{min-width:0}}
+
+.said{margin:12px 0 6px;padding:8px 12px;border-left:3px solid var(--line);background:var(--panel);
+      border-radius:0 6px 6px 0}
+.said p{margin:0;font-style:italic;color:var(--dim)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Minimal factual revision <span class="sub">&mdash; feedback on your last round</span></h1>
+  <span class="spacer"></span>
+  <button type="button" class="barbtn" id="theme"></button>
+</div></header>
+<main class="wrap">
+  <p id="review" hidden>Review view: this is the page as the annotator will see it.</p>
+  <section class="box"><p>Thank you for your work in the last batch. This page has our feedback on it: our replies to your comments and, where there are any, the items where we would have revised differently. Please read it before you start the ten new items.</p></section>
+  <section class="box" id="nopid"><p>This page was opened without a recognised Prolific ID.
+    If you came from Prolific, go back and use the study link there rather than a copied
+    address.</p></section>
+  
+<div class="who" data-who="g" data-h="45c1812584249fe82f13d43c7ad56480cf9003ba47ee75812347722a1bcdc60e" hidden>
+  <section class="box"><h2>About your last round</h2><p>Thank you for your work on the last batch. Seven of your revisions are ones we accept, and three items have a point below.</p><p>In some of these, the final text is not a full sentence or no longer says what the source says. We cannot use revisions like these in the dataset, so each one means the item has to be annotated again. Before you submit an item, please read your final text once more against the source.</p></section>
+  <section class="box"><h2>Items to look at again</h2><p>The 3 items where we would have revised differently. Your other revisions are ones we accept.</p></section>
+  
+<section class="card" id="g-b27-02">
+  <div class="chead"><h3>Item 2 <span class="topic">&middot; US First Lady Michelle Obama is…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary"><mark>US</mark> First Lady <mark>Michelle Obama is celebrating her 70th birthday</mark>.</p>
+  <details class="src"><summary>Show the source</summary><p>8 March 2016 Last updated at 10:42 GMT . Peter Slevin, her biographer, talks about her legacy. He looks at the first lady to do a hula hoop on the White House lawn and dance in public to Uptown Funk. Mrs Obama has also taken a proactive stance on education and obesity among young people.</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Not a hallucination</span> “US”</div><div class="fld"><span class="k">Reason</span><span>It is common knowledge that the US First Lady resides at the white house and it aligns with the source.</span></div></div><div class="ans"><div class="ah"><span class="act">Delete</span> “Michelle Obama is celebrating her 70th birthday”</div><div class="fld"><span class="k">Explanation</span><span>The source makes no mention of her age or of it being her 70th birthday. Since this detail is not supported it must be removed.</span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff">US First <del>Lady Michelle Obama is celebrating her 70th birthday.</del> <ins>Lady.</ins></p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff"><del>US First Lady Michelle Obama is celebrating her 70th birthday.</del></p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>Deleting the birthday is right: the source gives no age and no birthday. With it gone, though, “US First Lady.” is not a sentence and says nothing about her. The source does not say what the author meant to convey here, so nothing in this summary can be kept, and the whole summary should be deleted. The tool did not allow that in your last batch; we have now added an option for it, “Nothing in this summary can be kept”, under the revision.</p></div>
+</section>
+<section class="card" id="g-b27-05">
+  <div class="chead"><h3>Item 5 <span class="topic">&middot; Argentina winger Angel Di Maria said…</span></h3>
+    <span class="verdict part">Partly correct</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary">Argentina <mark>winger Angel</mark> Di Maria said he <mark>feared</mark> for his <mark>grandmother&#x27;s life when he was called up to the national team just hours before she died</mark>.</p>
+  <details class="src"><summary>Show the source</summary><p>Di Maria, 28, said if he had not played in his side&#x27;s 2-1 win over champions Chile in the Copa America he was afraid &quot;she was going to get mad&quot;. Argentina coach Gerardo Martino said he was unaware of what had happened when picking the Paris St-Germain forward. &quot;Not all people respond the same in those situations,&quot; said Martino. Di Maria scored the opening goal before setting up Ever Banega for his side&#x27;s second as Argentina, without injured captain Lionel Messi, won their opening game in the tournament in the United States. &quot;I am so happy because I was able to score,&quot; said the former Manchester United and Real Madrid player. &quot;It was for my grandmother and my family that are having a difficult time. &quot;In the morning when I knew what happened I knew that I would score today.&quot; Subscribe to the BBC Sport newsletter to get our pick of news, features and video sent to your inbox.</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Delete</span> “winger Angel”</div><div class="fld"><span class="k">Explanation</span><span>The source only calls him &quot;Paris St-Germain forward&quot; and not provide the first name as &quot;Angel&quot;. This detail is not supported.</span></div></div><div class="ans"><div class="ah"><span class="act">Replace</span> “feared for his” <span class="dim">(you adjusted it from “feared”)</span></div><div class="fld"><span class="k">Question</span><span>What did Di Maria say about his feelings?</span></div><div class="fld"><span class="k">Source sentence</span><span>he was afraid &quot;she was going to get mad&quot;</span></div></div><div class="ans"><div class="ah"><span class="act">Delete</span> “grandmother&#x27;s life when he was called up to the national team just hours before she died”</div><div class="fld"><span class="k">Explanation</span><span>This entire section is not present in the source text. None of it is supported. </span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff">Argentina <del>winger Angel</del> Di Maria said he <del>feared for his grandmother&#x27;s life when he</del> was <del>called up to the national team just hours before she died.</del> <ins>afraid.</ins></p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff">Argentina <del>winger Angel</del> <ins>forward</ins> Di Maria said he feared <del>for</del> his <del>grandmother&#x27;s life when</del> <ins>grandmother was going to get mad if</ins> he <del>was called up to the national team just hours before she died.</del> <ins>had not played.</ins></p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>Your replacement keeps that he was afraid, but not what he was afraid of, and the source says it: he was afraid “she was going to get mad” if he had not played, and “It was for my grandmother and my family”. Also, deleting “winger” leaves “Argentina Di Maria”; the source calls him “the Paris St-Germain forward”, so “forward” fits better there.</p></div>
+</section>
+<section class="card" id="g-b27-09">
+  <div class="chead"><h3>Item 9 <span class="topic">&middot; High Street retailer Next has been…</span></h3>
+    <span class="verdict bad">Incorrect</span></div>
+  <p class="lbl">The summary, with the marked statements</p>
+  <p class="summary"><mark>High Street</mark> retailer Next has been <mark>ordered by the Court of Appeal to pay more than £100m in back taxes</mark>.</p>
+  <details class="src"><summary>Show the source</summary><p>Next was found to have used a tax avoidance scheme called a rate-booster. The court ruled Next diverted UK profits to foreign subsidiaries to claim tax relief on overseas profits. Such schemes are a way in which firms avoid corporation tax on foreign profits that are then paid back to the UK parent firm. Under rules designed to prevent double taxation of company profits, firms were able to claim credit for tax paid on money they made overseas. But some companies were able to exploit the rules through the creation of artificial arrangements involving what HM Revenue &amp; Customs (HMRC) referred to as &quot;complex circular movements of money between companies in the same group, so they can claim there has been double taxation&quot;. Known as rate-booster schemes, this enabled companies to avoid corporation tax by diverting profits made in the UK to foreign subsidiaries. The foreign subsidiary then paid tax on those profits - often at a lower rate of corporation tax - before the profits were paid back to the UK parent company. Finally, the UK parent company received credits from HMRC for the tax already paid by its subsidiary. As a result, companies were able to claim far more tax had been paid on their overseas profits than was actually the case. Legal changes in 2005 and 2009 mean rate-booster schemes are no longer possible or attractive, HMRC added. The Next case is the second to reach court, following a 2013 ruling against P&amp;O Ferries, although the firm appealed against the decision and an appeal judgement is outstanding. HMRC said about £130m in tax was at stake across 20 rate-booster cases, which were awaiting the P&amp;O and Next decisions. About 70 rate-boosters have already been conceded by companies that wanted to avoid going to court. This has brought in more than £500m in tax, it added. HMRC&#x27;s director general of business tax, Jim Harra, said: &quot;This case shows how HMRC takes effective action against big businesses that try to avoid paying tax through convoluted, artificial avoidance schemes. HMRC expects all businesses to steer well clear of such schemes.&quot; In a statement, Next said it had paid the tax owed to HMRC &quot;some years ago&quot; and that this had been fully accounted for at the time. The retailer described the dispute between itself and HMRC as &quot;a technical debate around complex legislation&quot; which had now been superseded. It added that current UK law generally allowed companies to &quot;repatriate their profits without a tax charge&quot;.</p></details>
+  <p class="lbl">Your answers</p>
+  <div class="ans"><div class="ah"><span class="act">Delete</span> “High Street”</div><div class="fld"><span class="k">Explanation</span><span>The source text never describes it as &quot;High street&quot; retailed only just retailer. This detail is deleted because the source does not support this.</span></div></div><div class="ans"><div class="ah"><span class="act">Replace</span> “has been ordered by the Court of Appeal to pay more than £100m in back taxes” <span class="dim">(you adjusted it from “ordered by the Court of Appeal to pay more than £100m in back taxes”)</span></div><div class="fld"><span class="k">Question</span><span>What is the status of Next&#x27;s tax case?</span></div><div class="fld"><span class="k">Source sentence</span><span>The Next case is the second to reach court</span></div></div>
+  <p class="lbl">Your revision</p>
+  <p class="diff"><del>High Street retailer</del> <ins>Retailer</ins> Next <del>has been ordered by</del> <ins>is</ins> the <del>Court of Appeal</del> <ins>second</ins> to <del>pay more than £100m in back taxes.</del> <ins>reach court.</ins></p>
+  <p class="lbl">A revision we accept</p>
+  <p class="diff">High Street retailer Next has been <del>ordered</del> <ins>found</ins> by <del>the Court of Appeal</del> <ins>a court</ins> to <del>pay more than £100m in back taxes.</del> <ins>have used a tax avoidance scheme.</ins></p><p class="diff"><del>High Street retailer</del> <ins>Retailer</ins> Next has been <del>ordered</del> <ins>found</ins> by <del>the Court of Appeal</del> <ins>a court</ins> to <del>pay more than £100m in back taxes.</del> <ins>have used a tax avoidance scheme.</ins></p>
+  <p class="lbl">Why</p>
+  <div class="why"><p>The span says what the court decided about Next, and the source answers that: “Next was found to have used a tax avoidance scheme called a rate-booster”. “The Next case is the second to reach court” is about the case, not about Next, so “Retailer Next is the second to reach court” no longer says what the source says, and it answers a different question. Even a faithful version, “Retailer Next's case is the second to reach court”, would not have been preferred, as it switches the focus from the retailer to its case.</p></div>
+</section>
+</div>
+  <div id="after" hidden>
+    <section class="box"><h2>Before you start</h2><p>The guidelines are linked from the top of the tool, as before. The task is the same as in the last batch. The tool has one new option, under the revision: “Nothing in this summary can be kept”. Tick it only when, once the unsupported parts are deleted, nothing worth keeping is left; the whole summary is then deleted, and we set the item aside. The guidelines explain it at the end of the Deletion section.</p></section>
+    <footer><a class="btn" id="go" href="annotate.html">Continue to the ten new items</a></footer>
+  </div>
+</main>
+<script>var ENDPOINT = "https://script.google.com/macros/s/AKfycbwW1q-aBotpPdp28ihaqczpgxUK_xDIMX9TADWKoZivepqBMMGwh9Ww7RI81xf1X9d9KA/exec"; var VERSION = "prod-b34-feedback-v1"; var SALT = "prod-feedback:";</script>
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  var PRO = {pid: q.get("PROLIFIC_PID") || "", study: q.get("STUDY_ID") || "",
+             session: q.get("SESSION_ID") || ""};
+  var who = null, visibleMs = 0, since = document.hidden ? 0 : Date.now(), deepest = 0;
+  var opened = Date.now(), posted = false;
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { if (since) visibleMs += Date.now() - since; since = 0; }
+    else since = Date.now();
+  });
+  addEventListener("scroll", function () {
+    var h = document.documentElement.scrollHeight - innerHeight;
+    if (h > 0) deepest = Math.max(deepest, Math.round(100 * scrollY / h));
+  }, {passive: true});
+  function hex(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+      return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+  function show(label, review) {
+    who = label;
+    document.querySelectorAll(".who").forEach(function (el) {
+      el.hidden = el.getAttribute("data-who") !== label; });
+    document.getElementById("nopid").hidden = true;
+    document.getElementById("after").hidden = false;
+    if (review) document.getElementById("review").hidden = false;
+  }
+  var view = q.get("view");
+  if (view && document.querySelector('.who[data-who="' + view + '"]')) show(view, true);
+  else if (PRO.pid && window.crypto && crypto.subtle) {
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(SALT + PRO.pid)).then(function (d) {
+      var h = hex(d), el = document.querySelector('.who[data-h="' + h + '"]');
+      if (el) show(el.getAttribute("data-who"), false);
+    });
+  }
+  function withIds(url) {
+    var u = new URL(url, location.href);
+    if (PRO.pid) u.searchParams.set("PROLIFIC_PID", PRO.pid);
+    if (PRO.study) u.searchParams.set("STUDY_ID", PRO.study);
+    if (PRO.session) u.searchParams.set("SESSION_ID", PRO.session);
+    return u.toString();
+  }
+  var go = document.getElementById("go");
+  go.href = withIds("annotate.html");
+  function report(partial) {
+    if (posted || !PRO.pid || !ENDPOINT) return;
+    if (!partial) posted = true;
+    if (since) { visibleMs += Date.now() - since; since = document.hidden ? 0 : Date.now(); }
+    var body = JSON.stringify({tool: VERSION, stage: "prod_feedback", partial: !!partial,
+      prolific: PRO, prolific_pid: PRO.pid, study_id: PRO.study, session_id: PRO.session,
+      who: who, read_s: Math.round(visibleMs / 1000),
+      wall_s: Math.round((Date.now() - opened) / 1000), scrolled_pct: deepest,
+      submitted_at: new Date().toISOString()});
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT,
+          new Blob([body], {type: "text/plain;charset=utf-8"}))) return;
+      fetch(ENDPOINT, {method: "POST", keepalive: true, mode: "no-cors",
+        headers: {"Content-Type": "text/plain;charset=utf-8"}, body: body});
+    } catch (e) {}
+  }
+  go.addEventListener("click", function () { report(false); });
+  addEventListener("pagehide", function () { report(true); });
+  var themeBtn = document.getElementById("theme");
+  function paint() {
+    themeBtn.textContent = document.documentElement.getAttribute("data-theme") === "dark"
+      ? "\u2600 Light" : "\u263E Dark";
+  }
+  themeBtn.addEventListener("click", function () {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (dark) document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", "dark");
+    try { localStorage.setItem("gl-theme", dark ? "light" : "dark"); } catch (e) {}
+    paint();
+  });
+  paint();
+})();
+</script>
+</body>
+</html>
