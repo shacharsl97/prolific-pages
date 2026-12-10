@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Careful reading - short task</title>
+<script>try{if(localStorage.getItem("gl-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fbfaf8;--panel:#ffffff;--ink:#f4f2ee;--line:#e2ded7;--text:#1c1b19;
+      --dim:#6a6660;--accent:#1f4e79;--on-accent:#ffffff;--mark:#fde9a8;--mark-line:#e0c25a;
+      --ok:#2f6b45;--ok-bg:#eaf4ee;--part:#8a5a00;--part-bg:#fbf1dc;--bad:#9b2c2c;--bad-bg:#fbeaea;
+      --del:#9b2c2c;--del-bg:#fbeaea;--ins:#2f6b45;--ins-bg:#e3f2e8;color-scheme:light}
+:root[data-theme="dark"]{--bg:#15171a;--panel:#1c1f23;--ink:#22262b;--line:#2e3237;
+      --text:#e8e6e2;--dim:#9a968f;--accent:#7fb2e0;--on-accent:#10243a;--mark:#4a3f16;
+      --mark-line:#8a7322;--ok:#7fc79b;--ok-bg:#18261e;--part:#e0b25c;--part-bg:#2a2214;
+      --bad:#e88b8b;--bad-bg:#2c1a1a;--del:#e88b8b;--del-bg:#2c1a1a;--ins:#7fc79b;
+      --ins-bg:#16271d;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;
+     line-height:1.6;padding:0 0 90px}
+.wrap{max-width:800px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);padding:12px 0}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600}
+h2{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600;margin-bottom:8px}
+h3{font-family:'Newsreader',Georgia,serif;font-size:18px;font-weight:600}
+.sub,.dim{color:var(--dim)}
+.sub{font-size:12px}
+.spacer{flex:1}
+.barbtn{font:inherit;font-size:12.5px;border:1px solid var(--line);background:transparent;
+        color:var(--text);border-radius:999px;padding:5px 13px;cursor:pointer}
+.box,.card,.q{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+              padding:18px 20px;margin:16px 0}
+.box p,.card p,.q p{font-size:14.5px;margin-bottom:8px}
+.box ol,.box ul,.card ol,.card ul{margin:4px 0 8px 22px;font-size:14.5px}
+.box li,.card li{margin-bottom:6px}
+.btn{background:var(--accent);border:1px solid var(--accent);color:var(--on-accent);
+     border-radius:7px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;
+     text-decoration:none;display:inline-block;font-family:inherit}
+.hidden{display:none}
+
+.lead{font-size:15.5px !important}
+.rules{margin:6px 0 8px 22px;font-size:14.5px}
+.rules li{margin-bottom:6px}
+.ex{background:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0;
+    font-size:14px}
+.ex p{margin:2px 0 !important;font-size:14px !important}
+.qh{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.qh .n{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;min-width:5ch}
+.lbl{font-size:11px !important;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);
+     font-weight:600;margin:10px 0 3px !important}
+.art{background:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;
+     font-size:14.5px !important}
+.sum{font-family:'Newsreader',Georgia,serif;font-size:17px !important;line-height:1.55}
+mark{background:var(--mark);color:inherit;box-shadow:0 0 0 1px var(--mark-line);border-radius:2px}
+.intro{font-size:14.5px !important}
+.opts{display:grid;gap:7px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;
+     padding:9px 12px;cursor:pointer;background:var(--panel);font-size:14.5px}
+.opt:hover{border-color:var(--accent)}
+.opt input{margin-top:4px;accent-color:var(--accent)}
+.opt.on{border-color:var(--accent);background:var(--ink)}
+.bg label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.bg select{width:100%;max-width:460px;background:var(--ink);color:var(--text);border:1px solid var(--line);
+  border-radius:8px;padding:8px 10px;font-size:14px;font-family:inherit}
+footer{margin:24px 0 0;text-align:center}
+#left,#saving{font-size:13px;color:var(--dim);margin-top:10px}
+.field{width:100%;max-width:460px;background:var(--ink);color:var(--text);border:1px solid var(--line);
+  border-radius:8px;padding:8px 10px;font-size:14px;font-family:ui-monospace,Consolas,monospace}
+#piderr{color:var(--bad);font-size:13.5px !important}
+#fail{border-color:var(--bad);background:var(--bad-bg)}
+#fail .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+#code{resize:none;height:4.2em}
+.done{background:var(--ok-bg);border:1px solid var(--ok);border-radius:10px;padding:20px;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Careful reading <span class="sub">&mdash; short task</span></h1>
+  <span class="spacer"></span>
+  <button type="button" class="barbtn" id="theme"></button>
+</div></header>
+<main class="wrap">
+  <section class="box" id="nopid" hidden><p>This page was opened without your Prolific ID, and we need
+    it to record your answers. Please enter your Prolific ID here (it is shown in your Prolific
+    account):</p>
+    <input class="field" id="pidbox" type="text" autocomplete="off" spellcheck="false"
+      placeholder="24 letters and digits" aria-label="Your Prolific ID">
+    <p id="piderr" aria-live="polite"></p></section>
+  <div id="form">
+  
+<section class="box">
+  <h2>What this study is</h2>
+  <p class="lead">In this task you will read short news-style texts and answer questions about what they say. There are two kinds of questions. It takes about 12 minutes.</p>
+  <ol class="rules">
+    <li><strong>Supported or not?</strong> You read a short article and a statement about it. Decide whether the highlighted part of the statement is supported by the article: the article says it, or it follows directly from what the article says. Facts that any reader would know (for example, that Paris is in France) count as support. Anything else that the article does not say, and that is not common knowledge, is not supported, however likely it seems.</li>
+    <li><strong>Same information?</strong> You read two sentences. Decide whether they give the same information in different words, or whether the information differs in any way, however small.</li>
+  </ol>
+  <p>Read carefully: many of the differences are small. Use only what is written.</p>
+  <p>There are 18 questions, and two optional questions about your background at the end. Please answer on your
+    own and do not use AI tools. You will not be told which answers are correct.</p>
+</section>
+  
+<section class="q" id="s1" data-shuffle="0">
+  <div class="qh"><span class="n">1 of 18</span></div>
+  <p class="lbl">Article</p><p class="art">Volunteers planted 340 trees along the canal towpath on Saturday, the wildlife trust said. The trust hopes to plant another 500 before the end of the year if its funding bid succeeds.</p><p class="lbl">Statement</p><p class="sum">Volunteers have planted <mark>840 trees</mark> along the canal towpath.</p><p class="intro">Is the highlighted part of the statement supported by the article?</p>
+  <div class="opts"><label class="opt" data-i="0"><input type="radio" name="s1" value="0"><span>Supported by the article</span></label><label class="opt" data-i="1"><input type="radio" name="s1" value="1"><span>Not supported by the article</span></label></div>
+</section>
+<section class="q" id="s2" data-shuffle="0">
+  <div class="qh"><span class="n">2 of 18</span></div>
+  <p class="lbl">Article</p><p class="art">The bus operator said the number 12 service could be withdrawn in the spring if passenger numbers do not improve. A decision is expected in February, after a public consultation.</p><p class="lbl">Statement</p><p class="sum">The number 12 bus service <mark>will be withdrawn</mark> in the spring.</p><p class="intro">Is the highlighted part of the statement supported by the article?</p>
+  <div class="opts"><label class="opt" data-i="0"><input type="radio" name="s2" value="0"><span>Supported by the article</span></label><label class="opt" data-i="1"><input type="radio" name="s2" value="1"><span>Not supported by the article</span></label></div>
+</section>
+<section class="q" id="s3" data-shuffle="0">
+  <div class="qh"><span class="n">3 of 18</span></div>
+  <p class="lbl">Article</p><p class="art">Thirty runners started the hill race, but only four reached the finish after heavy snow closed the upper trail, the organisers said.</p><p class="lbl">Statement</p><p class="sum"><mark>Most</mark> of the runners who started the hill race did not finish it.</p><p class="intro">Is the highlighted part of the statement supported by the article?</p>
+  <div class="opts"><label class="opt" data-i="0"><input type="radio" name="s3" value="0"><span>Supported by the article</span></label><label class="opt" data-i="1"><input type="radio" name="s3" value="1"><span>Not supported by the article</span></label></div>
+</section>
+<section class="q" id="a1" data-shuffle="0">
+  <div class="qh"><span class="n">4 of 18</span></div>
+  <p class="art">This question checks that you are reading the instructions carefully.</p><p class="sum">For this question, please select “Not supported by the article”.</p>
+  <div class="opts"><label class="opt" data-i="0"><input type="radio" name="a1" value="0"><span>Supported by the article</span></label><label class="opt" data-i="1"><input type="radio" name="a1" value="1"><span>Not supported by the article</span></label></div>
+</section>
+<section class="q" id="s4" data-shuffle="0">
+  <div class="qh"><span class="n">5 of 18</span></div>
+  <p class="lbl">Article</p><p class="art">A retired nurse in her 70s has won the county show&#x27;s cake competition for the third year running, beating 85 other entries with a lemon and ginger sponge.</p><p class="lbl">Statement</p><p class="sum">A <mark>72-year-old</mark> retired nurse has won the county show&#x27;s cake competition again.</p><p class="intro">Is the highlighted part of the statement supported by the article?</p>
+  <div class="opts"><label class="opt" data-i="0"><input type="radio" name="s4" value="0"><span>Supported by the article</span></label><label class="opt" data-i="1"><input type="radio" name="s4" value="1"><span>Not supported by the article</span></label></div>
+</section>
+<section class="q" id="s5" data-shuffle="0">
+  <div class="qh"><span class="n">6 of 18</span></div>
+  <p class="lbl">Article</p><p class="art">The arts festival Tarnmoor, held in Edinburgh every August, attracted 2,400 performers this year, its organisers said.</p><p class="lbl">Statement</p><p class="sum">The <mark>Scottish</mark> arts festival Tarnmoor attracted 2,400 performers this year.</p><p class="intro">Is the highlighted part of the statement supported by the article?</p>
+  <div class="opts"><label class="opt" data-i="0"><input type="radio" name="s5" value="0"><span>Supported by the article</span></label><label class="opt" data-i="1"><input type="radio" name="s5" value="1"><span>Not supported by the article</span></label></div>
+</section>
+<section class="q" id="s6" data-shuffle="0">
+  <div class="qh"><span class="n">7 of 18</span></div>
+  <p class="lbl">Article</p><p class="art">The museum&#x27;s new dinosaur gallery, which cost £2.1m, will open to the public on 14 June. Entry will be free for the first month.</p><p class="lbl">Statement</p><p class="sum">Visitors <mark>will not have to pay</mark> to see the new gallery when it first opens.</p><p class="intro">Is the highlighted part of the statement supported by the article?</p>
+  <div class="opts"><label class="opt" data-i="0"><input type="radio" name="s6" value="0"><span>Supported by the article</span></label><label class="opt" data-i="1"><input type="radio" name="s6" value="1"><span>Not supported by the article</span></label></div>
+</section>
+<section class="q" id="s7" data-shuffle="0">
+  <div class="qh"><span class="n">8 of 18</span></div>
+  <p class="lbl">Article</p><p class="art">Three poodles, five spaniels and two Siamese were found in the flat during the inspection. All of them have been taken to a rescue centre in the town.</p><p class="lbl">Statement</p><p class="sum"><mark>At least ten dogs</mark> have been taken to the rescue centre.</p><p class="intro">Is the highlighted part of the statement supported by the article?</p>
+  <div class="opts"><label class="opt" data-i="0"><input type="radio" name="s7" value="0"><span>Supported by the article</span></label><label class="opt" data-i="1"><input type="radio" name="s7" value="1"><span>Not supported by the article</span></label></div>
+</section>
+<section class="q" id="s8" data-shuffle="0">
+  <div class="qh"><span class="n">9 of 18</span></div>
+  <p class="lbl">Article</p><p class="art">None of the 60 passengers on the ferry was hurt when it struck the pier in strong winds, the coastguard said.</p><p class="lbl">Statement</p><p class="sum">All 60 passengers on the ferry <mark>escaped injury</mark>.</p><p class="intro">Is the highlighted part of the statement supported by the article?</p>
+  <div class="opts"><label class="opt" data-i="0"><input type="radio" name="s8" value="0"><span>Supported by the article</span></label><label class="opt" data-i="1"><input type="radio" name="s8" value="1"><span>Not supported by the article</span></label></div>
+</section>
+<section class="q" id="d1" data-shuffle="0">
+  <div class="qh"><span class="n">10 of 18</span></div>
+  <p class="lbl">Sentence A</p><p class="sum">On Tuesday, the council approved the new parking charges.</p><p class="lbl">Sentence B</p><p class="sum">The new parking charges were approved by the council on Tuesday.</p><p class="intro">Do the two sentences give the same information?</p>
+  <div class="opts"><label class="opt" data-i="0"><input type="radio" name="d1" value="0"><span>Same information (only the wording differs)</span></label><label class="opt" data-i="1"><input type="radio" name="d1" value="1"><span>Different information</span></label></div>
+</section>
+<section class="q" id="d2" data-shuffle="0">
+  <div class="qh"><span class="n">11 of 18</span></div>
+  <p class="lbl">Sentence A</p><p class="sum">Most of the staff will move to the new office in March.</p><p class="lbl">Sentence B</p><p class="sum">All of the staff will move to the new office in March.</p><p class="intro">Do the two sentences give the same information?</p>
+  <div class="opts"><label class="opt" data-i="0"><input type="radio" name="d2" value="0"><span>Same information (only the wording differs)</span></label><label class="opt" data-i="1"><input type="radio" name="d2" value="1"><span>Different information</span></label></div>
+</section>
+<section class="q" id="d3" data-shuffle="0">
+  <div class="qh"><span class="n">12 of 18</span></div>
+  <p class="lbl">Sentence A</p><p class="sum">A teacher from Manhattan has won the national poetry prize.</p><p class="lbl">Sentence B</p><p class="sum">A teacher from New York has won the national poetry prize.</p><p class="intro">Do the two sentences give the same information?</p>
+  <div class="opts"><label class="opt" data-i="0"><input type="radio" name="d3" value="0"><span>Same information (only the wording differs)</span></label><label class="opt" data-i="1"><input type="radio" name="d3" value="1"><span>Different information</span></label></div>
+</section>
+<section class="q" id="a2" data-shuffle="0">
+  <div class="qh"><span class="n">13 of 18</span></div>
+  <p class="art">This question checks that you are reading the instructions carefully.</p><p class="sum">For this question, please select “Same information (only the wording differs)”.</p>
+  <div class="opts"><label class="opt" data-i="0"><input type="radio" name="a2" value="0"><span>Same information (only the wording differs)</span></label><label class="opt" data-i="1"><input type="radio" name="a2" value="1"><span>Different information</span></label></div>
+</section>
+<section class="q" id="d4" data-shuffle="0">
+  <div class="qh"><span class="n">14 of 18</span></div>
+  <p class="lbl">Sentence A</p><p class="sum">The bridge will be closed for two weeks from 3 May.</p><p class="lbl">Sentence B</p><p class="sum">From 3 May, the bridge will be shut for a fortnight.</p><p class="intro">Do the two sentences give the same information?</p>
+  <div class="opts"><label class="opt" data-i="0"><input type="radio" name="d4" value="0"><span>Same information (only the wording differs)</span></label><label class="opt" data-i="1"><input type="radio" name="d4" value="1"><span>Different information</span></label></div>
+</section>
+<section class="q" id="d5" data-shuffle="0">
+  <div class="qh"><span class="n">15 of 18</span></div>
+  <p class="lbl">Sentence A</p><p class="sum">Council officers recommended approving the plan for 200 homes.</p><p class="lbl">Sentence B</p><p class="sum">The council approved the plan for 200 homes.</p><p class="intro">Do the two sentences give the same information?</p>
+  <div class="opts"><label class="opt" data-i="0"><input type="radio" name="d5" value="0"><span>Same information (only the wording differs)</span></label><label class="opt" data-i="1"><input type="radio" name="d5" value="1"><span>Different information</span></label></div>
+</section>
+<section class="q" id="d6" data-shuffle="0">
+  <div class="qh"><span class="n">16 of 18</span></div>
+  <p class="lbl">Sentence A</p><p class="sum">Tickets cost £5 for adults, and children under 12 go free.</p><p class="lbl">Sentence B</p><p class="sum">Children under 12 get in free, while adults pay £5 a ticket.</p><p class="intro">Do the two sentences give the same information?</p>
+  <div class="opts"><label class="opt" data-i="0"><input type="radio" name="d6" value="0"><span>Same information (only the wording differs)</span></label><label class="opt" data-i="1"><input type="radio" name="d6" value="1"><span>Different information</span></label></div>
+</section>
+<section class="q" id="d7" data-shuffle="0">
+  <div class="qh"><span class="n">17 of 18</span></div>
+  <p class="lbl">Sentence A</p><p class="sum">The road will reopen on Friday.</p><p class="lbl">Sentence B</p><p class="sum">The road is expected to reopen on Friday.</p><p class="intro">Do the two sentences give the same information?</p>
+  <div class="opts"><label class="opt" data-i="0"><input type="radio" name="d7" value="0"><span>Same information (only the wording differs)</span></label><label class="opt" data-i="1"><input type="radio" name="d7" value="1"><span>Different information</span></label></div>
+</section>
+<section class="q" id="d8" data-shuffle="0">
+  <div class="qh"><span class="n">18 of 18</span></div>
+  <p class="lbl">Sentence A</p><p class="sum">Around 300 people attended the meeting.</p><p class="lbl">Sentence B</p><p class="sum">The meeting was attended by about 300 people.</p><p class="intro">Do the two sentences give the same information?</p>
+  <div class="opts"><label class="opt" data-i="0"><input type="radio" name="d8" value="0"><span>Same information (only the wording differs)</span></label><label class="opt" data-i="1"><input type="radio" name="d8" value="1"><span>Different information</span></label></div>
+</section>
+  <section class="box bg"><h2>About you (optional)</h2>
+    <p>These help us understand who finds this kind of task a good fit. You may skip any of them.</p>
+    <label for="bg-bg_edit">Do you have experience of editing, proofreading or fact-checking (paid or unpaid)?</label><select id="bg-bg_edit" data-bg="bg_edit"><option value="">— optional —</option><option value="Yes, professionally">Yes, professionally</option><option value="Yes, but not professionally">Yes, but not professionally</option><option value="No">No</option></select><label for="bg-bg_field">What is (or was) your main field of study or work?</label><select id="bg-bg_field" data-bg="bg_field"><option value="">— optional —</option><option value="Languages, literature or linguistics">Languages, literature or linguistics</option><option value="Journalism or media">Journalism or media</option><option value="Law">Law</option><option value="Humanities or social science">Humanities or social science</option><option value="STEM or medicine">STEM or medicine</option><option value="Business">Business</option><option value="Other">Other</option></select></section>
+  <footer><button class="btn" id="go" type="button">Submit and return to Prolific</button>
+    <p id="left" aria-live="polite"></p><p id="saving" aria-live="polite"></p></footer>
+  <section class="box" id="fail" hidden>
+    <h2>Your answers have not been saved yet</h2>
+    <p>Our server did not confirm them. This is often caused by an ad blocker or privacy extension:
+      please pause it for this page and press <strong>Try again</strong>.</p>
+    <div class="row"><button class="btn" id="retry" type="button">Try again</button></div>
+    <p>If it still fails, copy the code below and send it to us through Prolific&rsquo;s messages,
+      then complete the study with the link underneath. You will be paid as normal.</p>
+    <textarea class="field" id="code" readonly aria-label="Your answer code"></textarea>
+    <div class="row"><button class="barbtn" id="copy" type="button">Copy the code</button>
+      <a id="manual" href="#">Return to Prolific and complete the study</a></div>
+  </section>
+  </div>
+  <div id="thanks" class="done" hidden><h2>Thank you &mdash; your answers are recorded</h2>
+    <p id="thanksbody"></p></div>
+</main>
+<script>
+(function () {
+  "use strict";
+  var ENDPOINT = "https://script.google.com/macros/s/AKfycbwW1q-aBotpPdp28ihaqczpgxUK_xDIMX9TADWKoZivepqBMMGwh9Ww7RI81xf1X9d9KA/exec", VERSION = "raterscreen-v1", CODE = "CUY2380F";
+  var LIVE = true, IDS = ["s1", "s2", "s3", "a1", "s4", "s5", "s6", "s7", "s8", "d1", "d2", "d3", "a2", "d4", "d5", "d6", "d7", "d8"], PAGE = "1";
+  var DONE_URL = "https://app.prolific.com/submissions/complete?cc=" + CODE;
+  var qs = new URLSearchParams(location.search);
+  var PRO = {pid: qs.get("PROLIFIC_PID") || "", study: qs.get("STUDY_ID") || "",
+             session: qs.get("SESSION_ID") || ""};
+  // Without an id in the link, the participant types it: a submission without one cannot be
+  // matched to a Prolific submission, so it is never sent.
+  var typedPid = !PRO.pid, pidbox = document.getElementById("pidbox");
+  if (typedPid) document.getElementById("nopid").hidden = false;
+  function pidOk() {
+    if (!typedPid) return true;
+    var v = pidbox.value.trim();
+    var ok = /^[0-9a-f]{24}$/i.test(v);
+    document.getElementById("piderr").textContent = ok ? "" : (v ? "A Prolific ID is 24 letters "
+      + "and digits. Please check it." : "Please enter your Prolific ID before submitting.");
+    PRO.pid = ok ? v.toLowerCase() : "";
+    return ok;
+  }
+  pidbox.addEventListener("change", pidOk);
+  var started = Date.now(), visibleMs = 0, since = document.hidden ? 0 : Date.now(), posted = false;
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { if (since) visibleMs += Date.now() - since; since = 0; }
+    else since = Date.now();
+  });
+  // A small seeded shuffle, so a reload shows the same order.
+  function rng(seed) { var h = 2166136261; for (var i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return function () { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; }; }
+  var order = {};
+  document.querySelectorAll(".q").forEach(function (q) {
+    var box = q.querySelector(".opts"), items = Array.prototype.slice.call(box.children);
+    if (q.dataset.shuffle === "1") {
+      var r = rng((PRO.pid || "anon") + ":" + q.id);
+      for (var i = items.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1));
+        var t = items[i]; items[i] = items[j]; items[j] = t; }
+      items.forEach(function (el) { box.appendChild(el); });
+    }
+    order[q.id] = items.map(function (el) { return +el.dataset.i; });
+  });
+  var answers = {}, at = {};
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.type === "radio") {
+      answers[t.name] = +t.value; at[t.name] = Date.now() - started;
+      t.closest(".opts").querySelectorAll(".opt").forEach(function (o) {
+        o.classList.toggle("on", o.contains(t)); });
+      left();
+    }
+  });
+  function missing() { return IDS.filter(function (id) { return !(id in answers); }); }
+  function left() {
+    var m = missing();
+    document.getElementById("left").textContent = m.length ? (m.length + " question"
+      + (m.length > 1 ? "s" : "") + " still to answer") : "";
+  }
+  function payload(partial) {
+    if (since) { visibleMs += Date.now() - since; since = document.hidden ? 0 : Date.now(); }
+    var bg = {};
+    document.querySelectorAll("[data-bg]").forEach(function (s) { bg[s.dataset.bg] = s.value; });
+    return JSON.stringify({tool: VERSION, page: PAGE, stage: "raterscreen", partial: !!partial,
+      prolific: PRO, prolific_pid: PRO.pid, study_id: PRO.study, session_id: PRO.session,
+      pid_typed: typedPid,
+      answers: answers, order: order, answered_at_ms: at, background: bg,
+      visible_s: Math.round(visibleMs / 1000), wall_s: Math.round((Date.now() - started) / 1000),
+      submitted_at: new Date().toISOString()});
+  }
+  function send(body) {
+    if (!PRO.pid || !ENDPOINT) return;
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT,
+          new Blob([body], {type: "text/plain;charset=utf-8"}))) return;
+      fetch(ENDPOINT, {method: "POST", keepalive: true, mode: "no-cors",
+        headers: {"Content-Type": "text/plain;charset=utf-8"}, body: body});
+    } catch (e) {}
+  }
+  // The final submission waits for the sheet's own {"ok":true} before leaving the page. The
+  // reply is readable cross-origin (Apps Script sends Access-Control-Allow-Origin: *). A
+  // fire-and-forget beacon lost one of the first ten submissions without a trace.
+  function confirmSave(body, ms) {
+    return new Promise(function (res) {
+      var fin = false, timer = setTimeout(function () { end(false); }, ms);
+      function end(v) { if (!fin) { fin = true; clearTimeout(timer); res(v); } }
+      try {
+        fetch(ENDPOINT, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
+                         body: body})
+          .then(function (r) { return r.json(); })
+          .then(function (j) { end(!!(j && j.ok)); }, function () { end(false); });
+      } catch (e) { end(false); }
+    });
+  }
+  // Leaving without a confirmed save sends the finished answers once more, as a beacon.
+  var finalBody = null;
+  addEventListener("pagehide", function () {
+    if (posted) return;
+    if (finalBody) send(finalBody); else send(payload(true));
+  });
+  var go = document.getElementById("go"), saving = document.getElementById("saving");
+  function finish() {
+    posted = true;
+    if (LIVE) { location.href = DONE_URL; return; }
+    document.getElementById("form").hidden = true; document.getElementById("thanks").hidden = false;
+    document.getElementById("thanksbody").textContent = "Your answers are recorded. The completion "
+      + "link will be added here when the study is created.";
+    scrollTo(0, 0);
+  }
+  function answerCode() {
+    return [VERSION, PRO.pid, IDS.map(function (id) { return answers[id]; }).join(""),
+            JSON.parse(finalBody).visible_s].join("|");
+  }
+  function attempt(btn) {
+    btn.disabled = true; saving.textContent = "Saving your answers\u2026";
+    confirmSave(finalBody, 20000).then(function (ok) {
+      btn.disabled = false; saving.textContent = "";
+      if (ok) { finish(); return; }
+      var f = document.getElementById("fail");
+      document.getElementById("code").value = answerCode();
+      document.getElementById("manual").href = DONE_URL;
+      f.hidden = false; f.scrollIntoView({behavior: "smooth", block: "center"});
+    });
+  }
+  go.addEventListener("click", function () {
+    var m = missing();
+    if (m.length) {
+      left();
+      var el = document.getElementById(m[0]); el.scrollIntoView({behavior: "smooth", block: "center"});
+      return;
+    }
+    if (!pidOk()) {
+      document.getElementById("nopid").scrollIntoView({behavior: "smooth", block: "center"});
+      pidbox.focus(); return;
+    }
+    if (!finalBody) finalBody = payload(false);   // retries resend the same submission
+    attempt(go);
+  });
+  document.getElementById("retry").addEventListener("click", function () {
+    attempt(document.getElementById("retry"));
+  });
+  document.getElementById("copy").addEventListener("click", function () {
+    var c = document.getElementById("code");
+    c.select();
+    try { navigator.clipboard.writeText(c.value).catch(function () { document.execCommand("copy"); }); }
+    catch (e) { try { document.execCommand("copy"); } catch (e2) {} }
+  });
+  var t = document.getElementById("theme");
+  function paint() { t.textContent = document.documentElement.getAttribute("data-theme")
+    === "dark" ? "\u2600 Light" : "\u263E Dark"; }
+  t.addEventListener("click", function () {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (dark) document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", "dark");
+    try { localStorage.setItem("gl-theme", dark ? "light" : "dark"); } catch (e) {}
+    paint();
+  });
+  paint(); left();
+})();
+</script>
+</body>
+</html>
